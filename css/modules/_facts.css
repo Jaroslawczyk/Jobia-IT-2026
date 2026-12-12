@@ -19,7 +19,7 @@
   margin: 0 0 10px;
 }
 
-.facts ul
+.facts > ul
 {
   list-style: none;
   margin: 0;
@@ -28,7 +28,7 @@
   gap: 8px;
 }
 
-.facts li
+.facts > ul > li
 {
   font-size: 13px;
   line-height: 1.55;
@@ -36,7 +36,7 @@
   gap: 10px;
 }
 
-.facts li i
+.facts > ul > li > i
 {
   color: var(--lime);
   font-style: normal;
@@ -69,7 +69,7 @@
 .facts:not([open]) .facts-toggle::after { transform: rotate(-90deg); }
 
 /* факты в две колонки на широком экране */
-.facts ul
+.facts > ul
 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 28px;
@@ -78,5 +78,5 @@
 
 @media (max-width: 860px)
 {
-  .facts ul { grid-template-columns: 1fr; }
+  .facts > ul { grid-template-columns: 1fr; }
 }

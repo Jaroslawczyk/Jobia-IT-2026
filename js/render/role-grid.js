@@ -38,7 +38,7 @@ function visible(){
   // отмеченные «убрать» — скрываем, если включено
   r=r.filter(x=>!hiddenByMarks("r:"+x.id));
 
-  // фильтр «вакансий от N» (Польша или Варшава — по выбранному региону)
+  // фильтр «вакансий от N» (Польша или Варшава — по региону; за выбранный период)
   if(state.fVac!=="all") r=r.filter(x=>(roleVac(x)||0)>=+state.fVac);
 
   // фильтр по числу технологий направления
@@ -50,7 +50,7 @@ function visible(){
 
   // сортировка
   const by={demand:(a,b)=>b.demand-a.demand||senior(b)-senior(a),salary:(a,b)=>senior(b)-senior(a),
-    junior:(a,b)=>junior(b)-junior(a),share:(a,b)=>(b.pl.share||0)-(a.pl.share||0),
+    junior:(a,b)=>junior(b)-junior(a),share:(a,b)=>(roleVac(b)||0)-(roleVac(a)||0),
     entry:(a,b)=>a.entry-b.entry||b.demand-a.demand,ntech:(a,b)=>techsOfRole(b.id).length-techsOfRole(a.id).length,az:(a,b)=>tr(a,"name").localeCompare(tr(b,"name"),state.lang)}[state.sort];
   return r.slice().sort(by);
 }
@@ -73,11 +73,10 @@ function cardMoney(r){
 /* заметные плашки с числом вакансий: Польша и рядом Варшава */
 function cardVac(r){
   if(state.region!=="pl"&&state.region!=="waw") return "";
-  const p=plCount(r), w=wawCount(r);
-  if(!p) return "";
+  const p=plCount(r), w=wawCount(r);   // точные числа без дублей за выбранный период
   return `<span class="vacs">
-    ${plPart(`<span class="vac">PL ≈ ${fmt(p)} ${t("vac")}</span>`)}
-    <span class="vac vac--waw">${t("waw")} ≈ ${fmt(w)}</span></span>`;
+    ${plPart(`<span class="vac">PL ${fmt(p)} ${t("vac")}</span>`)}
+    <span class="vac vac--waw">${t("waw")} ${fmt(w)}</span></span>`;
 }
 
 /* оценка времени изучения */

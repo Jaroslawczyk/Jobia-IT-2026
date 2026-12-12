@@ -1,0 +1,234 @@
+/* =============================================================
+   MODULE · График (js/render/chart.js)
+   -------------------------------------------------------------
+   .ch          — корень; .ch-presets — кнопки окна дат; .ch-main — холст с подсказкой;
+   .ch-nav      — навигатор (ползунок окна); .ch-legend — переключатели рядов;
+   .ch-key      — условные обозначения (факт / оценка / прогноз).
+   ============================================================= */
+
+.mchart
+{
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.mchart-head
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.mchart-head h4
+{
+  margin: 0;
+  font-size: 14px;
+  color: var(--cyan);
+}
+
+.ch
+{
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ch-presets
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ch-pre,
+.ch-chip,
+.mchart-head .seg button
+{
+  font: inherit;
+  font-size: 12px;
+  color: var(--dim);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.ch-pre.on,
+.mchart-head .seg button.on
+{
+  color: #04070E;
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.ch-range
+{
+  margin-left: auto;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+.ch-main
+{
+  position: relative;
+  min-width: 0;
+}
+
+.ch-svg,
+.ch-nav
+{
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.ch-svg { cursor: crosshair; }
+.ch-grid { stroke: var(--line); stroke-width: 1; opacity: .7; }
+.ch-tick { stroke: var(--dim); }
+.ch-ax { fill: var(--dim); font-size: 10.5px; }
+.ch-axr { fill: #FFC65C; }
+.ch-lab { fill: var(--dim); font-size: 10.5px; letter-spacing: .5px; text-transform: uppercase; }
+.ch-now { stroke: var(--amber); stroke-dasharray: 3 3; opacity: .8; }
+.ch-fcz { fill: var(--cyan); opacity: .05; }
+.ch-band { fill: #FFC65C; opacity: .16; }
+.ch-cross { stroke: var(--text); opacity: .35; }
+.ch-dot { fill: var(--bg); stroke: var(--text); stroke-width: 1.5; }
+
+.ch-nav { cursor: pointer; margin-top: -2px; }
+.ch-navarea { fill: var(--cyan); opacity: .25; }
+.ch-nav-y { font-size: 9px; }
+.ch-win { fill: var(--cyan); opacity: .14; stroke: var(--cyan); stroke-width: 1; cursor: grab; }
+.ch-handle { fill: var(--cyan); opacity: .7; cursor: ew-resize; }
+
+.ch-tip
+{
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  min-width: 150px;
+  padding: 8px 10px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 8px 24px #0009;
+}
+
+.ch-tip[hidden] { display: none; }
+.ch-tip table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.ch-tip td { padding: 1px 0; border: 0; }
+.ch-tip td:last-child { text-align: right; font-variant-numeric: tabular-nums; padding-left: 12px; }
+.ch-tip td i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.ch-tip-s { color: var(--dim); }
+.ch-tip-pay { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 4px; }
+
+.ch-tag
+{
+  font-style: normal;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--dim);
+}
+
+.ch-tag-src { color: var(--lime); border-color: #7CF08A66; }
+.ch-tag-est { color: var(--amber); border-color: #FFC65C66; }
+.ch-tag-fc  { color: var(--cyan); border-color: #4DE8FF66; }
+
+.ch-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.ch-chip { opacity: .45; display: inline-flex; align-items: center; gap: 6px; }
+.ch-chip::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--c); }
+.ch-chip--line::before { height: 3px; border-radius: 2px; }
+.ch-chip.on { opacity: 1; color: var(--text); border-color: var(--c); }
+
+.ch-key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11.5px; color: var(--dim); }
+.ch-key span { display: inline-flex; align-items: center; gap: 6px; }
+.ch-key i { width: 14px; height: 8px; border-radius: 2px; background: var(--text); }
+.ch-k-src { opacity: 1; }
+.ch-k-est { opacity: .6; }
+.ch-k-fc  { opacity: .32; outline: 1px dashed var(--text); outline-offset: -1px; background: transparent !important; }
+
+.ch-note { margin-top: 2px; }
+
+/* таймлайн требований в карточке направления */
+.req
+{
+  display: grid;
+  gap: 8px;
+}
+
+.req-i
+{
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.req-i b { color: var(--cyan); font-size: 13px; }
+.req-i.fc { border-style: dashed; }
+.req-i.fc b { color: var(--amber); }
+.req-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.req-tag { font-size: 11.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
+.req-tag.up { color: var(--lime); border-color: #7CF08A55; }
+.req-tag.down { color: var(--red); border-color: #FF7A6B55; }
+
+@media (max-width: 520px)
+{
+  .req-i { grid-template-columns: 1fr; gap: 2px; }
+  .ch-range { margin-left: 0; width: 100%; }
+}
+
+/* переключатель прогноза и панель сценария ИИ */
+.ch-mode
+{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.ch-pre.ai.on
+{
+  background: var(--mag);
+  border-color: var(--mag);
+}
+
+.ch-fcz.ai { fill: var(--mag); opacity: .06; }
+
+.ch-ai
+{
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid #FF5C9A55;
+  border-radius: 12px;
+  background: #FF5C9A0D;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.ch-ai h5 { margin: 0; color: var(--mag); font-size: 14px; }
+.ch-ai p { margin: 0; font-size: 13px; }
+.ch-ai ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ch-ai li b { font-weight: 600; }
+.ch-ai li small { display: block; color: var(--dim); font-size: 12px; }
+.ch-ai .up { color: var(--lime); }
+.ch-ai .down { color: var(--red); }
+.ai-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.ai-cols h6 { margin: 0 0 6px; font-size: 12.5px; }

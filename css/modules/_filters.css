@@ -117,3 +117,17 @@
   .fbar { flex-direction: column; align-items: stretch; }
   .toggles { justify-content: flex-start; }
 }
+
+/* период вакансий — самый важный фильтр: ему отдаём две колонки, чтобы подпись не обрезалась */
+.fgrid .period
+{
+  grid-column: span 2;
+}
+
+@media (max-width: 520px)
+{
+  .fgrid .period
+  {
+    grid-column: auto;
+  }
+}

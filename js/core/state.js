@@ -17,7 +17,9 @@
    fEntry  — фильтр по порогу входа: all / low / mid / high
    fLearn  — фильтр по времени изучения «с нуля»: all / 6 / 12 / 18 / 19
    fNTech  — фильтр по числу технологий направления: all / low / mid / high
-   fVac    — фильтр «вакансий от N» (по выбранному региону): all / 20 / 50 / 100 / …
+   period  — за какой срок показывать вакансии (без дублей): m — только этот месяц (по умолчанию),
+             3 — последние 3 месяца, 6 — весь срез до полугода; хранится в localStorage
+   fVac    — фильтр «вакансий от N» (по выбранному региону и периоду): all / 20 / 50 / 100 / …
    tVSum / tVAvg / tNRoles / tEntry — фильтры технологий: вакансии
              (сумма по направлениям / среднее), число направлений, порог входа
    marked  — отмеченные «убрать» (красная звёздочка): ключи "r:<id>" / "t:<название>",
@@ -26,6 +28,8 @@
    fav     — избранное «оставить» (жёлтая звёздочка), те же ключи, localStorage
    onlyFav — показывать только избранное, всё остальное убрать
    plMode  — в регионе «Варшава» общепольские цифры на карточках: "dim" (приглушить) / "hide" (убрать)
+   fcMode  — прогноз на графиках: base — по текущим данным, ai — с перспективой ИИ (AIFC); localStorage
+   mkMode  — график рынка: lv — стопка по уровням, cat — по группам направлений
    open    — id открытой карточки направления (или null)
    tab     — активная вкладка в модальном окне
 
@@ -50,11 +54,15 @@ let state = {
   fLearn: "all",
   fNTech: "all",
   fVac: "all",
+  period: (() => { try { const p = localStorage.getItem("jobia.period"); return p === "3" || p === "6" ? p : "m"; } catch (e) { return "m"; } })(),
   tVSum: "all",
   tVAvg: "all",
   tNRoles: "all",
   tEntry: "all",
+  mkMode: "lv",
+  fcMode: (() => { try { return localStorage.getItem("jobia.fcMode") === "ai" ? "ai" : "base"; } catch (e) { return "base"; } })(),
   open: null,
+  openTech: null,
   tab: "about",
 };
 
@@ -93,6 +101,9 @@ const hiddenByMarks = key => (state.onlyFav && !isFav(key)) || (state.hideMarked
 const starHtml = key =>
   `<span class="star fav ${isFav(key) ? "on" : ""}" data-fav="${esc(key)}" role="button" title="${esc(t("favTip"))}">${isFav(key) ? "★" : "☆"}</span>` +
   `<span class="star ${isMarked(key) ? "on" : ""}" data-star="${esc(key)}" role="button" title="${esc(t("markTip"))}">${isMarked(key) ? "★" : "☆"}</span>`;
+
+const saveFcMode = () => { try { localStorage.setItem("jobia.fcMode", state.fcMode); } catch (e) {} };
+const savePeriod = () => { try { localStorage.setItem("jobia.period", state.period); } catch (e) {} };
 
 /* ---------- регион «Варшава»: что делать с цифрами по всей Польше ---------- */
 const PLMODE_KEY = "jobia.plMode";

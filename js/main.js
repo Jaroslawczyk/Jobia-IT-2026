@@ -13,15 +13,15 @@
    снимает все звёздочки этого режима (жёлтые и красные) и выключает «только избранные» */
 function resetFilters(mode){
   if(mode==="roles"){
-    Object.assign(state,{cat:"all",q:"",tech:"all",sort:"demand",fAi:"all",fEntry:"all",fLearn:"all",fNTech:"all",fVac:"all"});
+    Object.assign(state,{cat:"all",q:"",tech:"all",sort:"demand",fAi:"all",fEntry:"all",fLearn:"all",fNTech:"all",fVac:"all",period:"m"});
     $("q").value="";
   } else {
-    Object.assign(state,{kind:"all",tq:"",tGroup:"all",tSort:"name",tVSum:"all",tVAvg:"all",tNRoles:"all",tEntry:"all"});
+    Object.assign(state,{kind:"all",tq:"",tGroup:"all",tSort:"name",tVSum:"all",tVAvg:"all",tNRoles:"all",tEntry:"all",period:"m"});
     $("tq").value="";
   }
   const pre=mode==="roles"?"r:":"t:";
   for(const set of [state.fav,state.marked]) for(const k of [...set]) if(k.startsWith(pre)) set.delete(k);
-  state.onlyFav=false; saveFav(); saveMarks();
+  state.onlyFav=false; saveFav(); saveMarks(); savePeriod();
   /* карточка фактов: свёрнута или развёрнута — запоминаем */
 (()=>{const f=$("facts");if(!f)return;
   try{if(localStorage.getItem("jobia.factsOpen")==="0")f.open=false;}catch(e){}
@@ -65,6 +65,10 @@ on("fai","change",e=>{state.fAi=e.target.value;renderGrid();});
 on("fentry","change",e=>{state.fEntry=e.target.value;renderGrid();});
 on("flearn","change",e=>{state.fLearn=e.target.value;renderGrid();});
 on("fvac","change",e=>{state.fVac=e.target.value;renderGrid();});
+/* период вакансий (этот месяц / 3 месяца / весь срез): общий для обоих режимов и карточки */
+function onPeriod(e){state.period=e.target.value;savePeriod();renderChrome();renderGrid();renderTech();if(state.open)renderModal();}
+on("fperiod","change",onPeriod);
+on("tperiod","change",onPeriod);
 on("fntech","change",e=>{state.fNTech=e.target.value;renderGrid();});
 
 /* фильтры режима «По технологиям» */

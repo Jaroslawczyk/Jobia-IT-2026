@@ -109,3 +109,41 @@
 {
   color: var(--text);
 }
+
+/* ---------- свежие вакансии в карточке направления ---------- */
+.fresh
+{
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.fresh-i
+{
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.fresh-i:hover,
+.fresh-i:focus-visible
+{
+  border-color: var(--cyan);
+}
+
+.fresh-i b
+{
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.fresh-i small
+{
+  color: var(--dim);
+  font-size: 12px;
+}

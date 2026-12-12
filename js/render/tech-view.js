@@ -27,7 +27,7 @@ function techTopPay(x){
    (вакансии — по выбранному региону: Польша или Варшава) */
 function techStats(x){
   const rs=x.r.map(id=>ROLES.find(y=>y.id===id)).filter(Boolean);
-  const v=rs.map(roleVac).filter(n=>n);
+  const v=rs.map(roleVac);
   const sum=v.reduce((a,b)=>a+b,0);
   return {n:rs.length, sum, avg:v.length?sum/v.length:0,
     entry:rs.length?rs.reduce((a,r)=>a+r.entry,0)/rs.length:0};
@@ -79,7 +79,7 @@ function renderTech(){
           ? `${t("junior")} ${jn?money(jn):"—"} · ${t("mid")} ${md?money(md):"—"} · ${t("senior")} ${sn?money(sn):"—"}`
           : "";
         const p=plCount(r), w=wawCount(r);
-        const vac=p?(state.region==="waw"&&state.plMode==="hide"?"":plPart(`PL ≈ ${fmt(p)} · `))+`${t("waw")} ≈ ${fmt(w)}` : "";
+        const vac=(state.region==="waw"&&state.plMode==="hide"?"":plPart(`PL ${fmt(p)} · `))+`${t("waw")} ${fmt(w)}`;
         return `<button class="rolechip lead" data-id="${id}">
             <b>${tr(r,"name")}</b>
             ${pay?`<small class="lead-pay">${pay}</small>`:""}

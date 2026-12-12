@@ -48,14 +48,23 @@ function salaryAll(r){
    +regBlock("world",t("world"),esc(trExtra(r,"usPay"))+`<div class="fine">${t("fn_world_pay")}</div>`);
 }
 
+/* свежие вакансии направления (без дублей): название · компания · город · дата → jobhunt.pl */
+function freshList(r){
+  const v=VAC.roles[r.id], list=(v&&v.fresh)||[];
+  if(!list.length) return "";
+  return `<div class="fresh"><span class="lbl">${t("fresh")}</span>`+list.map(([title,co,city,d,slug])=>
+    `<a class="fresh-i" href="https://jobhunt.pl/oferta/${encodeURIComponent(slug)}" target="_blank" rel="noopener noreferrer">
+      <b>${esc(title)}</b><small>${esc(co)}${city?" · "+esc(city):""} · ${esc(d)}</small></a>`).join("")+`</div>`;
+}
+
 function demandAll(r){
   const pc=plCount(r), wc=wawCount(r);
   return regBlock("pl",t("pl"),`<div class="kv">
       <div class="box"><span class="lbl">${t("share")}</span><div class="big">${r.pl.share!=null?r.pl.share+"%":"—"}</div></div>
-      <div class="box"><span class="lbl">${t("offers")}</span><div class="big">${pc?"≈ "+fmt(pc):"—"}</div></div>
+      <div class="box"><span class="lbl">${t("offers_p")} · ${esc(periodLabel(state.period))}</span><div class="big">${fmt(pc)}</div></div>
       <div class="box" style="flex:2"><span class="lbl">2025 → 2026</span><div style="font-size:13px;margin-top:4px;line-height:1.5">${esc(trPlYoy(r))}</div></div>
-    </div><div class="fine">${t("fn_demand_pl")}</div>`)
-   +regBlock("waw",t("waw"),`<div class="kv"><div class="box"><span class="lbl">${t("offers")}</span><div class="big">${wc?"≈ "+fmt(wc):"—"}</div></div>
+    </div>${freshList(r)}<div class="fine">${t("fn_demand_pl")}</div><div class="fine">${t("fn_dedupe")}</div>`)
+   +regBlock("waw",t("waw"),`<div class="kv"><div class="box"><span class="lbl">${t("offers_p")} · ${esc(periodLabel(state.period))}</span><div class="big">${fmt(wc)}</div></div>
       <div class="box"><span class="lbl">${t("lbl_capshare")}</span><div class="big">${r.pl.share!=null?Math.round((r.pl.waw!=null?r.pl.waw:WAW_SHARE)*100)+"%":"—"}</div></div>
       <div class="box" style="flex:2"><div style="font-size:13px;margin-top:4px;line-height:1.5">${t("fn_waw_jobs")}</div></div></div>
       <div class="t">${esc(trExtra(r,"wawNote")||"")}</div><div class="fine">${t("fn_waw_jobs2")}</div>`)

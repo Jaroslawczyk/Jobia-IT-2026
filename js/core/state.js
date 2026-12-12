@@ -17,7 +17,9 @@
    fEntry  — фильтр по порогу входа: all / low / mid / high
    fLearn  — фильтр по времени изучения «с нуля»: all / 6 / 12 / 18 / 19
    fNTech  — фильтр по числу технологий направления: all / low / mid / high
-   fVac    — фильтр «вакансий от N» (по выбранному региону): all / 20 / 50 / 100 / …
+   period  — за какой срок показывать вакансии (без дублей): m — только этот месяц (по умолчанию),
+             3 — последние 3 месяца, 6 — весь срез до полугода; хранится в localStorage
+   fVac    — фильтр «вакансий от N» (по выбранному региону и периоду): all / 20 / 50 / 100 / …
    tVSum / tVAvg / tNRoles / tEntry — фильтры технологий: вакансии
              (сумма по направлениям / среднее), число направлений, порог входа
    marked  — отмеченные «убрать» (красная звёздочка): ключи "r:<id>" / "t:<название>",
@@ -50,6 +52,7 @@ let state = {
   fLearn: "all",
   fNTech: "all",
   fVac: "all",
+  period: (() => { try { const p = localStorage.getItem("jobia.period"); return p === "3" || p === "6" ? p : "m"; } catch (e) { return "m"; } })(),
   tVSum: "all",
   tVAvg: "all",
   tNRoles: "all",
@@ -93,6 +96,8 @@ const hiddenByMarks = key => (state.onlyFav && !isFav(key)) || (state.hideMarked
 const starHtml = key =>
   `<span class="star fav ${isFav(key) ? "on" : ""}" data-fav="${esc(key)}" role="button" title="${esc(t("favTip"))}">${isFav(key) ? "★" : "☆"}</span>` +
   `<span class="star ${isMarked(key) ? "on" : ""}" data-star="${esc(key)}" role="button" title="${esc(t("markTip"))}">${isMarked(key) ? "★" : "☆"}</span>`;
+
+const savePeriod = () => { try { localStorage.setItem("jobia.period", state.period); } catch (e) {} };
 
 /* ---------- регион «Варшава»: что делать с цифрами по всей Польше ---------- */
 const PLMODE_KEY = "jobia.plMode";

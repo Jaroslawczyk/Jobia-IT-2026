@@ -98,6 +98,8 @@ stats["same_company_title_other_city_kept"] = sum(v - 1 for v in ct.values() if 
 stats["unique"] = len(uniq)
 
 OFFER_ROWS = []   # полный список вакансий для js/data/offers.js
+d30 = asof - datetime.timedelta(days=29)   # «последние 30 дней» — точка привязки масштаба графиков
+L30 = {"total": [0, 0], "roles": collections.defaultdict(lambda: [0, 0]), "techs": {}}
 ROLE = collections.defaultdict(lambda: {"pl": [0]*len(months), "waw": [0]*len(months), "fresh": [], "lvl": [0, 0, 0]})
 TOTAL = {"pl": [0]*len(months), "waw": [0]*len(months)}
 TECH = {k: {"pl": [0]*len(months), "waw": [0]*len(months)} for k in TECH_RX}
@@ -111,12 +113,17 @@ for r in uniq:
     waw = any(c in ("warszawa",) for c in cities(r.get("city")))
     role = classify(r["title"], r.get("skills"))
     OFFER_ROWS.append((r, role, waw, level_of(r)))
+    if r["_d"] >= d30:
+        L30["total"][0] += 1; L30["total"][1] += waw
+        if role != "other": L30["roles"][role][0] += 1; L30["roles"][role][1] += waw
     TOTAL["pl"][mi] += 1; TOTAL["waw"][mi] += waw
     lv = level_of(r)
     if lv is not None: LVL_TOTAL[lv] += 1
     hay = (r.get("skills") or "") + " , " + r["title"]
     for tk, rx in TECH_RX.items():
-        if rx.search(hay): TECH[tk]["pl"][mi] += 1; TECH[tk]["waw"][mi] += waw
+        if rx.search(hay):
+            TECH[tk]["pl"][mi] += 1; TECH[tk]["waw"][mi] += waw
+            if r["_d"] >= d30: c = L30["techs"].setdefault(tk, [0, 0]); c[0] += 1; c[1] += waw
     if role == "other": stats["unclassified"] += 1; continue
     o = ROLE[role]; o["pl"][mi] += 1; o["waw"][mi] += waw
     if lv is not None: o["lvl"][lv] += 1
@@ -129,6 +136,7 @@ for o in ROLE.values():
 js = {
   "asOf": asof.isoformat(), "since": since.isoformat(), "months": months, "source": "JobHunt.pl",
   "stats": dict(stats), "total": TOTAL,
+  "last30": {"since": d30.isoformat(), "total": L30["total"], "roles": dict(sorted(L30["roles"].items())), "techs": L30["techs"]},
   "levels": {"total": LVL_TOTAL, "roles": {k: v["lvl"] for k, v in sorted(ROLE.items())}},
   "techs": TECH,
   "roles": {k: {"pl": v["pl"], "waw": v["waw"], "fresh": v["fresh"]} for k, v in sorted(ROLE.items())},
@@ -141,6 +149,8 @@ with open(out, "w", encoding="utf8") as f:
             "   total / roles[id].pl|waw — число уникальных вакансий по месяцам\n"
             "   (вся Польша / Варшава); roles[id].fresh — самые свежие вакансии\n"
             "   [название, компания, город, дата, slug на jobhunt.pl/oferta/];\n"
+            "   last30 — вакансии, опубликованные за последние 30 дней [вся Польша, Варшава]\n"
+            "   (всего, по направлениям, по технологиям) — точка привязки масштаба графиков;\n"
             "   levels — число вакансий по уровням [junior+intern, mid, senior+lead]\n"
             "   (всего и по направлениям); techs[название] — вакансии с технологией\n"
             "   в навыках или названии, по месяцам.\n"

@@ -62,8 +62,9 @@ const HM = (() => {
   };
   const kinds = months.map((_, i) => kindAt(i));
 
-  /* среднее потока за последние 6 фактических месяцев — точка привязки к нашим данным (VAC) */
-  const ref6 = _flow[1].slice(nowIdx - 5, nowIdx + 1).reduce((a, b) => a + b, 0);
+  /* месячный поток модели на «сегодня» — точка привязки масштаба к нашим данным: в этот месяц
+     модель выдаёт столько вакансий, сколько опубликовано за последние 30 дней (VAC.last30) */
+  const refNow = _flow[1][nowIdx];
 
   /* доли уровней: линейно между годовыми точками, 2026-12 — измеренные, дальше сдвиг levelsFc */
   const lvAnch = HIST.levels.map(p => [mid(p.y), p.v.map(x => x / 100)]);
@@ -139,15 +140,16 @@ const HM = (() => {
 
 
   /* ряды для графика.
-     ent  = { n6: вакансий за последние 6 мес. (наши данные), id?, lvl?: [j,m,s] — измеренные уровни,
+     ent  = { n30: вакансий за последние 30 дней (наши данные), real?: [..] — реальные числа по месяцам VAC.months,
+              id?, lvl?: [j,m,s] — измеренные уровни,
               payNow?: [j,m,s] — зарплаты направления в 2026 (UoP), aiRate?: ставка ИИ-сценария, % в год,
               aiMix?: [[вес, ставка], …] — для рынка в целом, trend?: false }
      mode = "base" (по текущим данным) | "soft" (умеренный ИИ) | "hard" (сильный ИИ, пессимистичный)
-     Столбцы = новые вакансии в месяц в масштабе наших данных: сумма последних 6 фактических
-     месяцев = ent.n6. */
+     Столбцы = новые вакансии в месяц: форма — модель, масштаб — «вакансий за последние 30 дней»
+     (ent.n30); текущий месяц (нестрогий факт, месяц не закончен) = реальное число из списка. */
   function series(ent, mode) {
     mode = AIFC.modes[mode] ? mode : mode === "ai" ? "soft" : "base";
-    const scale = ent.n6 / ref6;
+    const scale = ent.n30 / refNow;
     const trend = i => (ent.id && ent.trend !== false ? trendAt(ent.id, i) / trendAt(ent.id, nowIdx) : 1);
     const ai = (i, dr) => {
       if (mode === "base") return 1;
@@ -157,6 +159,10 @@ const HM = (() => {
     const bandDr = AIFC.modes[mode] ? AIFC.modes[mode].band : 0;
     const mk = (scen, dr) => months.map((_, i) => _flow[scen][i] * scale * trend(i) * ai(i, dr));
     const base = mk(1, 0), lo = mk(0, -bandDr), hi = mk(2, bandDr);
+    /* реальные числа по месяцам публикации (то, что лежит в списке вакансий) */
+    const real = months.map(() => null);
+    if (ent.real) VAC.months.forEach((ym, k) => { const i = idx(ym); if (i >= 0) real[i] = ent.real[k]; });
+    if (real[nowIdx] != null) { base[nowIdx] = lo[nowIdx] = hi[nowIdx] = real[nowIdx]; }
     const adjL = ent.lvl ? (() => { const s = ent.lvl[0] + ent.lvl[1] + ent.lvl[2]; return s ? ent.lvl.map((x, k) => (x / s) / lvNow[k]) : [1, 1, 1]; })() : [1, 1, 1];
     const bars = [0, 1, 2].map(() => []);
     months.forEach((_, i) => {
@@ -166,7 +172,7 @@ const HM = (() => {
     const pn = ent.payNow;
     const payS = (k, i, sc) => { const m = pay(k, i, sc, mode), m0 = pay(k, nowIdx, 1, mode); return pn && pn[k] ? pn[k] * m / m0 : m; };
     return {
-      months, nowIdx, mode, kinds: months.map((_, i) => kindAt(i)), payKinds: months.map((_, i) => payKind(i)),
+      months, nowIdx, mode, real, kinds: months.map((_, i) => (i === nowIdx && real[i] != null ? "fact" : kindAt(i))), payKinds: months.map((_, i) => payKind(i)),
       total: base, lo, hi,
       /* столбцы: стопка снизу вверх — senior, mid, junior */
       stacks: [2, 1, 0].map(k => ({ key: "lv" + k, lv: k, data: bars[k] })),
@@ -183,14 +189,15 @@ const HM = (() => {
   function seriesCats(mode) {
     const mk = () => months.map(() => 0);
     const groups = CATS.map(c => ({ key: c.id, cat: c.id, data: mk() }));
-    const tot = mk(), lo = mk(), hi = mk();
+    const tot = mk(), lo = mk(), hi = mk(), real = months.map(() => null);
     for (const r of ROLES) {
       const s = series(histEntRole(r), mode), g = groups.find(x => x.cat === r.cat);
-      months.forEach((_, i) => { g.data[i] += s.total[i]; tot[i] += s.total[i]; lo[i] += s.lo[i]; hi[i] += s.hi[i]; });
+      months.forEach((_, i) => { g.data[i] += s.total[i]; tot[i] += s.total[i]; lo[i] += s.lo[i]; hi[i] += s.hi[i];
+        if (s.real[i] != null) real[i] = (real[i] || 0) + s.real[i]; });
     }
     const m = series(histEntMarket(), mode);
-    return Object.assign({}, m, { total: tot, lo, hi, stacks: groups });
+    return Object.assign({}, m, { total: tot, lo, hi, real, stacks: groups });
   }
 
-  return { months, nowIdx, idx, series, seriesCats, modeRate, levels, pay, kinds, flow: s => _flow[s], ref6, mid };
+  return { months, nowIdx, idx, series, seriesCats, modeRate, levels, pay, kinds, flow: s => _flow[s], refNow, mid };
 })();

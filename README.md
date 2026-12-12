@@ -79,8 +79,7 @@ since 2020, so every point is tagged in `js/data/history.js`: `src` — a publis
 (justjoin.it annual totals for 2021–2025, pay medians for 2023 and 2025, level shares),
 `est` — the author’s estimate, `fc` — forecast. For a role the shape of the curve follows
 the market and the role’s share is held constant (except AI/ML, frontend and PM, where a
-shift has been published); the scale comes from our data (the last six months add up to the
-number on the card).
+shift has been published); the scale is tied to our data (the curve gives as many openings in the current month as were posted in the last 30 days; December is the fact as of 12 Dec and matches the openings list). In the tooltip, “in the openings list for the month” shows what is still active for that month — older postings are already gone — and clicking a bar opens the list for that month.
 
 **The forecast has three modes.** “On current data” (three growth scenarios, no AI
 adjustment); “moderate AI” (the lenient case: assistants speed work up and take part of the

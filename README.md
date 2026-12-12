@@ -1,241 +1,262 @@
-# Атлас IT — «выбор класса»
+**English** · [Русский](README.ru.md) · [Polski](README.pl.md)
 
-Одностраничное приложение-справочник по IT-направлениям и технологиям
-(рынок Польши / Варшавы / Европы / мира, зарплаты, спрос, риск замены ИИ).
+# IT Atlas — “choose your class”
 
-Раньше всё лежало в одном файле `Jobia.html`. Теперь код разнесён по файлам:
-разметка, стили по правилам **SMACSS**, скрипты — по логическим модулям.
+A single-page reference app for IT career tracks and technologies: the market in
+Poland / Warsaw / Europe / the world, salaries, demand, and how exposed each role is to
+AI replacement. The interface is available in 16 languages.
 
-## Вакансии: откуда цифры и как их обновить
+It started as a single `Jobia.html` file. The code is now split up: markup, styles
+organised with **SMACSS**, and scripts grouped into logical modules. There is no build
+step.
 
-Число вакансий на карточках — не оценка по доле, а **подсчёт реальных объявлений**
-(`js/data/vacancies.js`, объект `VAC`). Источник — JobHunt.pl (агрегатор порталов),
-по каждой вакансии разобраны дата публикации, компания и город.
+## Run it
 
-- **Дубли убраны:** одна и та же вакансия одной компании (компания + название + город)
-  считается один раз, при перепубликации остаётся первая дата.
-- **Только свежее:** в счёт идут активные вакансии не старше полугода.
-- **Фильтр «Вакансии за…»** (в обоих режимах): *этот месяц* (по умолчанию) / *последние
-  3 месяца* / *весь срез (до полугода)*. Он меняет числа на карточках, фильтр «вакансий от N»,
-  сортировку по доле рынка и суммы по технологиям.
-- В карточке направления (вкладка «Спрос») — шесть самых свежих вакансий со ссылкой на jobhunt.pl.
+Open `index.html` in a browser (double-click). Nothing to build: the scripts are plain
+(non-module) scripts and the styles are pulled in through one file, `css/main.css`.
 
-Обновление (раз в месяц-два):
+## Openings: where the numbers come from and how to refresh them
+
+The opening counts on the cards are **counts of real postings**, not estimates from a
+share (`js/data/vacancies.js`, object `VAC`). The source is JobHunt.pl, an aggregator of
+job portals; for every posting the publication date, company and city are parsed.
+
+- **Duplicates removed.** The same opening at the same company (company + title + city)
+  is counted once; if it was reposted, the first date is kept.
+- **Recent only.** Only active postings no older than six months are counted.
+- **“Openings from” filter** (both modes): *this month* (default) / *last 3 months* /
+  *everything (up to 6 months)*. It changes the numbers on the cards, the “openings from N”
+  filter, sorting by market share and the sums on technologies.
+- On a role card (the “Demand” tab) the six latest openings are listed, with links to
+  jobhunt.pl.
+
+Heads-up: a posting stays live for about 30 days, so most active openings were posted in
+the last month — the six-month window adds only about a fifth on top of “this month”.
+
+Refreshing (every month or two):
 
 ```bash
 mkdir -p /tmp/jh && cd /tmp/jh
 curl -sLO https://jobhunt.pl/sitemap/2.xml && curl -sLO https://jobhunt.pl/sitemap/3.xml   # → jh2.xml / jh3.xml
 mv 2.xml jh2.xml; mv 3.xml jh3.xml
-python3 -I <repo>/tools/vacancies/crawl.py /tmp/jh /tmp/jh/offers.jsonl      # ≈ 40 минут, можно прерывать
+python3 -I <repo>/tools/vacancies/crawl.py /tmp/jh /tmp/jh/offers.jsonl      # ≈ 40 minutes, can be interrupted
 python3 -I <repo>/tools/vacancies/build.py /tmp/jh/offers.jsonl 2026-12-12 <repo>/js/data/vacancies.js
+python3 -I <repo>/tools/vacancies/apply_shares.py                            # role shares and Warsaw shares
 ```
 
-`classify.py` — правила «название вакансии → направление атласа»; `build.py` печатает
-статистику (сколько дублей убрано, сколько вакансий не отнесено ни к одному направлению).
-Доли направлений (`pl.share`) и доля Варшавы (`pl.waw`) в `js/data/roles.js` пересчитаны
-из тех же данных. Зарплатные вилки — отдельный слой (см. `js/data/roles.js`) и этим
-скриптом не обновляются.
+`classify.py` holds the rules “posting title → role of the atlas”; `build.py` prints
+statistics (how many duplicates were merged, how many postings fit no role).
+`apply_shares.py` recomputes `pl.share` and `pl.waw` in `js/data/roles.js` from the same
+data. Salary bands are a separate layer (see `js/data/roles.js`) and are not touched by
+these scripts. The portal’s `robots.txt` disallows its API, so the scripts use only the
+sitemap and ordinary pages, six requests in parallel.
 
-## Графики 2020 → 2030 (рынок, направление, технология)
+## Charts 2020 → 2030 (market, role, technology)
 
-Рынок — в карточке фактов; направление — вкладка «Динамика 2020–2030»; технология — клик
-по карточке технологии. Столбцы — новые вакансии в месяц (стопкой по уровням
-junior/mid/senior или, на рынке, по группам направлений), линии — медианы вилок.
-Окно по датам: кнопки 6 мес … всё, колесо мыши, перетаскивание, ползунок-навигатор.
-Подсказка при наведении показывает значения и пометку «опубликовано / оценка / прогноз».
+The market chart lives in the facts card, a role’s chart is on its “Trend 2020–2030” tab,
+and a technology’s chart opens when you click its card. Bars are new openings per month
+(stacked by junior / mid / senior, or by group of roles on the market chart); lines are
+median pay bands. Choose the date window with the buttons (6 mo … all), the mouse wheel
+(zoom), dragging (pan) or the navigator strip below. The tooltip shows the values and tags
+each month as *published / estimate / forecast*.
 
-**Что в графиках настоящее, а что нет.** Опубликованного ряда по отдельным профессиям
-с 2020 года нет, поэтому каждая точка помечена в `js/data/history.js`:
-`src` — опубликованная цифра (годовые итоги justjoin.it 2021–2025, медианы вилок 2023 и 2025,
-доли уровней), `est` — оценка автора, `fc` — прогноз. По направлениям форма кривой берётся
-по рынку, доля направления считается постоянной (кроме AI/ML, фронтенда и PM, где есть
-опубликованный сдвиг), масштаб — по нашим данным (сумма последних 6 месяцев = число на карточке).
+**What is real and what is not.** No published series exist for individual professions
+since 2020, so every point is tagged in `js/data/history.js`: `src` — a published figure
+(justjoin.it annual totals for 2021–2025, pay medians for 2023 and 2025, level shares),
+`est` — the author’s estimate, `fc` — forecast. For a role the shape of the curve follows
+the market and the role’s share is held constant (except AI/ML, frontend and PM, where a
+shift has been published); the scale comes from our data (the last six months add up to the
+number on the card).
 
-**Прогноз** переключается: «по текущим данным» (три сценария роста, без поправки на ИИ)
-и «с перспективой ИИ» (`AIFC` в `history.js`): для каждого направления и 40 технологий —
-ставка отклонения в % в год с обоснованием, сдвиг долей уровней (junior сжимается сильнее
-всего) и рост вилок. Это авторский сценарий, не расчёт по данным.
+**The forecast has two modes.** “On current data” (three growth scenarios, no AI
+adjustment) and “with AI outlook” (`AIFC` in `history.js`): for each role and 40+
+technologies a yearly deviation rate in % with a rationale, a shift in level shares (juniors
+shrink the most) and pay growth. The AI mode is the author’s scenario, not a calculation
+from data.
 
-## Как запустить
+The role tab also shows how requirements changed, 2020 → 2027 (`js/data/requirements.js`;
+an editorial overview, the 2027+ stage is a forecast).
 
-Просто открыть `index.html` в браузере (двойной клик). Сборка не нужна:
-скрипты обычные, стили подключаются одним файлом `css/main.css`.
-
-## Структура
+## Structure
 
 ```
-index.html                — разметка + порядок подключения стилей и скриптов
+index.html                — markup + the order in which styles and scripts are loaded
 
 css/
-  main.css                — агрегатор: @import всех частей в порядке SMACSS
+  main.css                — aggregator: @import of every part in SMACSS order
   theme/
-    _colors.css           — палитра (CSS-переменные)
-  base/                    — голые теги
-    _reset.css             — блочная модель, сброс отступов
-    _page.css              — фон и шрифт <body>
+    _colors.css           — palette (CSS variables)
+  base/                    — bare tags
+    _reset.css             — box model, margin reset
+    _page.css              — <body> background and font
     _typography.css        — h1, p
-    _forms.css             — input, select, фокус
-    _tables.css            — таблицы (вкладка «Зарплаты»)
-  layout/                  — крупные блоки страницы
-    _wrap.css              — контейнер, верхняя строка
-    _grid.css              — сетки карточек, две колонки
-    _responsive.css        — правки под узкие экраны (подключается последним)
-  modules/                 — самостоятельные компоненты
-    _intro.css             — вводный текст
-    _mode-switch.css       — переключатель режимов
-    _region-picker.css     — кнопки регионов
-    _card.css              — панель-карточка
-    _facts.css             — блок фактов
-    _chips.css             — чипы-фильтры и вкладки
-    _toolbar.css           — строка инструментов
-    _role-card.css         — карточка в сетке
-    _metrics.css           — плашка вакансий, время учёбы, ссылки «куда ведёт»
-    _sources.css           — блок «Источники»
-    _modal.css             — модальное окно
+    _forms.css             — input, select, focus
+    _tables.css            — tables (the “Salaries” tab)
+  layout/                  — large page blocks
+    _wrap.css              — container, top row
+    _grid.css              — card grids, two columns
+    _responsive.css        — narrow-screen fixes (imported last)
+  modules/                 — self-contained components
+    _intro.css             — intro text
+    _mode-switch.css       — mode switch
+    _region-picker.css     — region buttons
+    _card.css              — panel card
+    _facts.css             — facts block
+    _chips.css             — filter chips and tabs
+    _toolbar.css           — toolbar row
+    _role-card.css         — card in the grid
+    _metrics.css           — openings badge, study time, “where it leads” links, latest openings
+    _chart.css             — charts, scenario panel, requirements timeline
+    _sources.css           — “Sources” block
+    _modal.css             — modal window
     _notes.css             — .note / .fine
-    _skill.css             — пункт навыка
-    _pros-cons.css         — плюсы/минусы, показатели
-    _regbox.css            — региональный блок
-    _track.css             — ветка направления, кнопка-ссылка
+    _skill.css             — skill item
+    _pros-cons.css         — pros/cons, indicators
+    _regbox.css            — regional block
+    _track.css             — role branch, link button
   state/
-    _is-active.css         — активные/выбранные состояния (.on, .now, …)
+    _is-active.css         — active/selected states (.on, .now, …)
 
 js/
-  data/                    — «сырые» данные (только объекты и массивы)
-    config.js              — палитра C, группы CATS, уровни L, константы рынка
-    currency.js            — CURRENCY: валюты и курсы к PLN
-    learning.js            — LEARN: базовые оценки времени изучения
-    roles.js               — ROLES: 39 направлений
-    vacancies.js           — VAC: вакансии без дублей по месяцам (ГЕНЕРИРУЕТСЯ, см. ниже)
-    history.js             — HIST: опубликованные точки и оценки рынка 2020–2026, сценарии
-                             прогноза до 2030; AIFC — сценарий «с перспективой ИИ»
-    requirements.js        — REQ: как менялись требования к направлению, 2020 → 2027
-    regions.js             — REGIONS: 4 среза рынка
-    warsaw.js              — WAW_PAY: реальные варшавские ориентиры зарплат по ролям
-    role-extra.js          — EXTRA: языки, сертификаты, рынок ЕС/США
-    alternatives.js        — ALT: альтернативы технологиям
-    ai-risk.js             — AI: риск замены искусственным интеллектом
-    tools-hardware.js      — TOOLS: железо и инструменты для старта
-    tracks.js              — TRACKS: ветки внутри направления
-    frameworks.js          — FW: выбор фреймворка
-    technologies.js        — TECHS: 71 технология
-    day-in-life.js         — DAY: «Один день» — взгляд на работу изнутри
-    i18n/                  — базовые переводы (ru/en/pl, грузятся сразу)
-      registry.js          — LANGS: реестр всех 16 языков (code, name, dir, file)
-      ui-strings.js        — I18N: строки интерфейса ru/en/pl
+  data/                    — raw data (objects and arrays only)
+    config.js              — palette C, groups CATS, levels L, market constants
+    currency.js            — CURRENCY: currencies and PLN exchange rates
+    learning.js            — LEARN: baseline study-time estimates
+    roles.js               — ROLES: 39 career tracks
+    vacancies.js           — VAC: de-duplicated openings by month (GENERATED, see above)
+    history.js             — HIST: published points and estimates 2020–2026, forecast
+                             scenarios to 2030; AIFC — the “with AI outlook” scenario
+    requirements.js        — REQ: how requirements changed, 2020 → 2027
+    regions.js             — REGIONS: 4 market slices
+    warsaw.js              — WAW_PAY: real Warsaw pay reference points per role
+    role-extra.js          — EXTRA: languages, certificates, EU/US market
+    alternatives.js        — ALT: alternatives to technologies
+    ai-risk.js             — AI: risk of replacement by AI
+    tools-hardware.js      — TOOLS: hardware and tools to get started
+    tracks.js              — TRACKS: branches inside a role
+    frameworks.js          — FW: choosing a framework
+    technologies.js        — TECHS: 71 technologies
+    day-in-life.js         — DAY: “A day in the life” — a view of the work from inside
+    i18n/                  — base translations (ru/en/pl, loaded immediately)
+      registry.js          — LANGS: registry of all 16 languages (code, name, dir, file)
+      ui-strings.js        — I18N: interface strings ru/en/pl
       langs.js             — CATN, AIWORD (ru/en/pl)
-      roles-en.js          — EN: переводы карточек (лицевая часть)
-      roles-pl.js          — PL: переводы карточек
-      kinds.js             — KINDS_EN, KINDS_PL: типы технологий
-      tech-i18n.js         — TT: переводы описаний технологий
-      facts-i18n.js        — FACTS: переводы фактов о рынке
-      sources.js           — SOURCES + SRC_RU: блок «Источники»
+      roles-en.js          — EN: card translations (front part)
+      roles-pl.js          — PL: card translations
+      kinds.js             — KINDS_EN, KINDS_PL: technology kinds
+      tech-i18n.js         — TT: technology description translations
+      facts-i18n.js        — FACTS: translations of market facts
+      sources.js           — SOURCES + SRC_RU: the “Sources” block
 
-js/i18n/                   — прочие языки, грузятся ЛЕНИВО при выборе
+js/i18n/                   — other languages, loaded LAZILY on selection
   <code>.js                — TL["<code>"] = { ready, ui, catn, aiword, kinds, … }
                              uk be de fr pt it cs zh hi ar am ti om
-                             (ar — RTL). Пока переведён интерфейс;
-                             тексты карточек — фолбэк на английский.
-  core/                    — логика поверх данных
-    state.js               — объект state (всё состояние интерфейса)
-    data-assembly.js       — подмешивает EXTRA/AI/TOOLS/TRACKS/FW к ROLES
-    helpers.js             — $, fmt, esc, meter, cut, расчёт вакансий…
+                             (ar — RTL). Only the interface is translated so far;
+                             card texts fall back to English.
+  core/                    — logic on top of the data
+    state.js               — the state object (all UI state)
+    data-assembly.js       — merges EXTRA/AI/TOOLS/TRACKS/FW into ROLES
+    helpers.js             — $, fmt, esc, meter, cut, opening counts and periods…
     i18n.js                — t, tr, kindName, aiColor, catOf…
-    metrics.js             — money/conv (валюта) + skillWeeks/roleWeeks (время учёбы)
-    history-model.js       — помесячные ряды и сценарии из HIST/AIFC (HM.series)
-  render/                  — функции отрисовки (пишут в контейнеры по id)
-    chart.js               — интерактивный SVG-график (окно дат, подсказка, сценарии)
-    chrome.js              — renderChrome: каркас страницы
-    regions.js             — renderRegions: регионы + факты
-    categories.js          — renderCats: чипы групп
+    metrics.js             — money/conv (currency) + skillWeeks/roleWeeks (study time)
+    history-model.js       — monthly series and scenarios from HIST/AIFC (HM.series)
+  render/                  — render functions (write into containers by id)
+    chart.js               — interactive SVG chart (date window, tooltip, scenarios)
+    chrome.js              — renderChrome: page frame
+    regions.js             — renderRegions: regions + facts + market chart
+    categories.js          — renderCats: group chips
     role-grid.js           — visible + cardMoney + renderGrid
-    modal-tabs.js          — содержимое вкладок карточки
-    modal.js               — renderModal: модальное окно
+    modal-tabs.js          — contents of the role card tabs
+    modal.js               — renderModal: modal window (role and technology)
     tech-view.js           — renderKinds + renderTech
-  main.js                  — renderAll, обработчики событий, первый рендер
+  main.js                  — renderAll, event handlers, first render
+
+tools/vacancies/           — refreshing the openings data (not loaded by the page)
+  crawl.py                 — sitemap → posting pages → JSON-LD
+  classify.py              — posting title → role of the atlas
+  build.py                 — de-duplication, aggregation, js/data/vacancies.js
+  apply_shares.py          — recomputes pl.share / pl.waw in roles.js
 ```
 
-## Порядок подключения скриптов
+## Script load order
 
-Важен и задан в `index.html`:
+It matters and is set in `index.html`:
 
-1. `js/data/*` — сначала данные и переводы
-2. `js/core/state.js` → `data-assembly.js` → `helpers.js` → `i18n.js` → `metrics.js`
-3. `js/render/*` — функции отрисовки
-4. `js/main.js` — навешивает события и запускает первый рендер
+1. `js/data/*` — data and translations first (`vacancies.js` before `config.js`)
+2. `js/core/state.js` → `data-assembly.js` → `helpers.js` → `i18n.js` → `metrics.js` → `history-model.js`
+3. `js/render/*` — render functions
+4. `js/main.js` — attaches events and runs the first render
 
-Все файлы делят общую глобальную область видимости (как в исходном
-`Jobia.html`), поэтому каждое имя объявляется ровно один раз.
+All files share one global scope (as in the original `Jobia.html`), so each name is
+declared exactly once.
 
-## Поток данных (кратко)
+## Data flow (short)
 
 ```
-пользователь кликает → меняется поле state.* → вызывается render*() →
-render*() читает данные + state, собирает HTML-строку → пишет в innerHTML
+the user clicks → a state.* field changes → render*() is called →
+render*() reads the data + state, builds an HTML string → writes it to innerHTML
 ```
 
-## Языки
+## Languages
 
-16 языков: ru, en, pl, uk, be, de, fr, pt, it, cs, zh, hi, ar (RTL), am, ti, om.
+16 languages: ru, en, pl, uk, be, de, fr, pt, it, cs, zh, hi, ar (RTL), am, ti, om.
 
-- **Ленивая загрузка**: файл языка (`js/i18n/<code>.js`) подгружается
-  динамическим `<script>` только при выборе языка. Открытие страницы
-  не тянет все переводы. Работает и при открытии `index.html` напрямую.
-- **Цепочка фолбэков** для каждого поля: текущий язык → английский → русская основа.
-- **Полнота** (`ready` в пакете):
-  `full` — переведено всё, включая глубокие разделы (**ru, en**);
-  `cards` — интерфейс + лицевая часть карточек, глубокое — фолбэк на en (**pl**);
-  `ui` — переведён интерфейс, всё содержимое карточек берётся из английского
-  (uk, be, de, fr, pt, it, cs, zh, hi, ar, am, ti, om — на этом этапе).
-  На непереведённых вкладках показывается плашка «раздел на английском».
-- Английский разбит на 3 файла по объёму: `js/i18n/en.js` (разработка),
-  `en-2.js` (данные/инфра/безопасность/качество), `en-3.js` (продукт/enterprise
-  + `alt` + флаг `ready:"full"`). Грузятся сразу — en это универсальный фолбэк.
-- **RTL**: для арабского на `<html>` ставится `dir="rtl"`; правки в
-  `css/state/_rtl.css`. Шрифтовые фолбэки для арабицы, деванагари,
-  эфиопского письма и CJK — в `css/base/_page.css`.
+- **Lazy loading**: a language file (`js/i18n/<code>.js`) is loaded by a dynamic `<script>`
+  only when the language is chosen, so opening the page does not pull in every translation.
+  It also works when `index.html` is opened directly from disk.
+- **Fallback chain** for every field: current language → English → the Russian base.
+- **Completeness** (`ready` in the pack): `full` — everything translated, including the deep
+  sections (**ru, en**); `cards` — interface + the front part of the cards, deep sections fall
+  back to en (**pl**); `ui` — the interface is translated, all card content comes from English
+  (uk, be, de, fr, pt, it, cs, zh, hi, ar, am, ti, om — at this stage). Untranslated tabs show
+  a “section is in English” banner.
+- English is split into 3 files by size: `js/i18n/en.js` (development), `en-2.js`
+  (data/infra/security/quality), `en-3.js` (product/enterprise + `alt` + the flag
+  `ready:"full"`). They load immediately — English is the universal fallback.
+- **RTL**: for Arabic `dir="rtl"` is set on `<html>`; fixes live in `css/state/_rtl.css`. Font
+  fallbacks for Arabic, Devanagari, Ethiopic and CJK are in `css/base/_page.css`.
 
-### Как дописать перевод языка
+### Adding a translation
 
-Открыть `js/i18n/<code>.js`, поднять `ready` до `"cards"` или `"full"`
-и добавить ключи: `roles` (по id направления: name, tag, about, path,
-ai, pros, cons, passive, ult, stack, extra, tracks, fw, tools, day),
-`alt`, `facts`, `techW`, `techA`, длинные `ui.fn_*`, `ui.lead`,
-`ui.sources`. Незаполненные поля продолжают падать на английский.
-- **Выбор валюты** (PLN · EUR · USD · UAH · BYN · RUB). Числовые зарплаты
-  хранятся в PLN и пересчитываются по курсам из `js/data/currency.js`
-  (зашиты вручную, дата — в поле `updated`).
-- **Фильтры (направления)**: группа, технология, поиск, риск ИИ,
-  порог входа, время изучения «с нуля». Сортировка — по спросу, зарплате,
-  числу вакансий, лёгкости входа, алфавиту.
-- **Фильтры (технологии)**: тип, поиск, группа направлений (куда ведёт),
-  сортировка (алфавит / число направлений / senior-зарплата).
-- **Число вакансий**: на карточке направления — плашки «PL ≈ N» и
-  «Варшава ≈ N»; в режиме технологий у каждой ссылки «Куда ведёт» —
-  вилка jun/mid/sen и вакансии PL + Варшава.
-  Считаются **активные вакансии без дублей**: одна и та же вакансия на
-  нескольких порталах — одна (срез JobHunt.pl, 8 порталов, 23.09.2026:
-  21 915 по Польше, 9 388 — Варшава). Доли направлений (`ROLES[].pl.share`)
-  не пересекаются, у каждого направления своя доля Варшавы (`pl.waw`).
-  Константы — в `js/data/config.js`.
-- **Варшава**: свои вилки UoP/B2B = польская медиана × `WAW_K`
-  (`js/data/config.js`, основа — No Fluff Jobs, сентябрь 2026) плюс
-  реальные варшавские ориентиры по ролям из `js/data/warsaw.js`.
-- **Время изучения** — авторская оценка (`js/data/learning.js` +
-  `js/core/metrics.js`): по каждому пункту стека и суммарно на карточке,
-  отдельно «с нуля» и «со сменой стека».
-- **Вкладка «Один день»** — как выглядит работа изнутри, от первого лица
+Open `js/i18n/<code>.js`, raise `ready` to `"cards"` or `"full"` and add the keys: `roles`
+(by role id: name, tag, about, path, ai, pros, cons, passive, ult, stack, extra, tracks, fw,
+tools, day), `alt`, `facts`, `techW`, `techA`, the long `ui.fn_*`, `ui.lead`, `ui.sources`.
+Fields left empty keep falling back to English.
+
+## More features
+
+- **Currency** (PLN · EUR · USD · UAH · BYN · RUB). Numeric salaries are stored in PLN and
+  converted at the rates in `js/data/currency.js` (hand-entered; the date is in the `updated`
+  field — currently 09.12.2026, BYN from the exchange rate rather than the official one).
+- **Filters (roles)**: group, technology, search, AI risk, entry barrier, study time “from
+  scratch”, openings period, “openings from N”. Sorting — by demand, salary, openings,
+  ease of entry, alphabet.
+- **Filters (technologies)**: kind, search, group of roles (where it leads), sorting
+  (alphabet / number of roles / senior salary / openings).
+- **Openings**: on a role card — “PL N” and “Warsaw N” badges; in technology mode each
+  “where it leads” link shows a jun/mid/sen band and PL + Warsaw openings. These are counts
+  of real postings without duplicates (see “Openings” above). Role shares (`ROLES[].pl.share`)
+  do not overlap; every role has its own Warsaw share (`pl.waw`). Totals for the whole window
+  are `TOTAL_OFFERS` / `WAW_SHARE` in `js/data/config.js` (computed from `VAC`).
+- **Warsaw**: its own UoP/B2B bands = the Polish median × `WAW_K` (`js/data/config.js`, based
+  on No Fluff Jobs, September 2026) plus real Warsaw reference points per role from
+  `js/data/warsaw.js`.
+- **Study time** is the author’s estimate (`js/data/learning.js` + `js/core/metrics.js`): per
+  stack item and in total on the card, separately “from scratch” and “switching stack”.
+- **“A day in the life” tab** — what the work looks like from inside, in the first person
   (`js/data/day-in-life.js`).
 
-## Что ещё предстоит (следующие заходы)
+## What is still to do
 
-- Довести до `full` содержимое карточек для 13 языков со статусом `ui`
-  (сейчас у них карточки на английском). Порядок работы — по одному языку:
-  в `js/i18n/<code>.js` добавить `roles` (per-id), `alt`, длинные `ui.fn_*`,
-  `ui.lead`, `ui.sources` и поднять `ready` до `"full"`. Английский (`en.js` /
-  `en-2.js` / `en-3.js`) — готовый образец структуры.
-- Доперевести `pl` c `cards` до `full` (глубокие разделы).
-- Актуализация курсов валют при необходимости (`js/data/currency.js`, сейчас — на 30.09.2026).
-- Данные рынка обновлены в октябре 2026: при следующем обновлении сверить
-  `TOTAL_OFFERS`/`WAW_SHARE`/`WAW_K` (config.js), `share`/`waw`/`yoy` в roles.js,
-  факты в regions.js + facts-i18n.js и блок источников (sources.js).
+- Bring the card content to `full` for the 13 languages with status `ui` (their cards are
+  currently in English). One language at a time: add `roles` (per id), `alt`, the long
+  `ui.fn_*`, `ui.lead`, `ui.sources` in `js/i18n/<code>.js` and raise `ready` to `"full"`.
+  English (`en.js` / `en-2.js` / `en-3.js`) is a ready template of the structure.
+- Bring `pl` from `cards` to `full` (deep sections).
+- The “requirements” timeline and the “with AI outlook” rationales exist only in Russian;
+  other languages show a banner.
+- Salary bands per role (`pl.jun/mid/sen`) were not refreshed: JobHunt does not split pay
+  into UoP and B2B.
+- Next market refresh (data was refreshed on 12.12.2026): rebuild `VAC` (`tools/vacancies`),
+  run `apply_shares.py`, check `WAW_K` (config.js), `yoy` in roles.js, the facts in
+  regions.js + facts-i18n.js, the sources block (sources.js) and the points in `history.js`.

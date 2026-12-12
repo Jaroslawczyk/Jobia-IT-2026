@@ -30,6 +30,10 @@
    plMode  — в регионе «Варшава» общепольские цифры на карточках: "dim" (приглушить) / "hide" (убрать)
    fcMode  — прогноз на графиках: base — по текущим данным, soft — умеренный ИИ, hard — сильный ИИ
              (пессимистичный для вакансий; AIFC.modes); localStorage
+   mode    — roles / tech / offers (полный список вакансий)
+   oRole / oQ / oFrom / oTo / oCity / oLevel / oSort / oShown — фильтры списка вакансий:
+             направление, поиск, даты «с» и «по» (ГГГГ-ММ-ДД), город (all / waw / remote / other),
+             уровень, сортировка (new / old / co), сколько строк показано
    mkMode  — график рынка: lv — стопка по уровням, cat — по группам направлений
    open    — id открытой карточки направления (или null)
    tab     — активная вкладка в модальном окне
@@ -62,6 +66,7 @@ let state = {
   tEntry: "all",
   mkMode: "lv",
   fcMode: (() => { try { const m = localStorage.getItem("jobia.fcMode"); return m === "hard" ? "hard" : m === "soft" || m === "ai" ? "soft" : "base"; } catch (e) { return "base"; } })(),
+  oRole: "all", oQ: "", oFrom: "", oTo: "", oCity: "all", oLevel: "all", oSort: "new", oShown: 100,
   open: null,
   openTech: null,
   tab: "about",

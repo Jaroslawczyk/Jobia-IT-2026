@@ -97,6 +97,7 @@ ct = collections.Counter((norm_company(r.get("company")), norm_title(r["title"])
 stats["same_company_title_other_city_kept"] = sum(v - 1 for v in ct.values() if v > 1)
 stats["unique"] = len(uniq)
 
+OFFER_ROWS = []   # полный список вакансий для js/data/offers.js
 ROLE = collections.defaultdict(lambda: {"pl": [0]*len(months), "waw": [0]*len(months), "fresh": [], "lvl": [0, 0, 0]})
 TOTAL = {"pl": [0]*len(months), "waw": [0]*len(months)}
 TECH = {k: {"pl": [0]*len(months), "waw": [0]*len(months)} for k in TECH_RX}
@@ -109,6 +110,7 @@ for r in uniq:
     mi = months.index(r["_d"].strftime("%Y-%m"))
     waw = any(c in ("warszawa",) for c in cities(r.get("city")))
     role = classify(r["title"], r.get("skills"))
+    OFFER_ROWS.append((r, role, waw, level_of(r)))
     TOTAL["pl"][mi] += 1; TOTAL["waw"][mi] += waw
     lv = level_of(r)
     if lv is not None: LVL_TOTAL[lv] += 1
@@ -144,4 +146,27 @@ with open(out, "w", encoding="utf8") as f:
             "   в навыках или названии, по месяцам.\n"
             "   ============================================================= */\n")
     f.write("const VAC = " + json.dumps(js, ensure_ascii=False, separators=(",", ":")) + ";\n")
+# ---------- полный список вакансий: js/data/offers.js (грузится страницей лениво) ----------
+offers_out = os.path.join(os.path.dirname(os.path.abspath(out)), "offers.js")
+roles_idx = sorted({row[1] for row in OFFER_ROWS}); roles_idx = [x for x in roles_idx if x != "other"] + ["other"]
+companies, cities = {}, {}
+def intern(d, v): return d.setdefault(v, len(d))
+rows = []
+for r, role, waw, lv in sorted(OFFER_ROWS, key=lambda x: (x[0]["_d"], x[0]["title"]), reverse=True):
+    rows.append([(r["_d"] - since).days, roles_idx.index(role), intern(companies, (r.get("company") or "").strip()),
+                 intern(cities, (r.get("city") or "").strip()), -1 if lv is None else lv, int(waw),
+                 r["title"].strip(), r["url"].rsplit("/", 1)[-1], r.get("_dups", 0)])
+off = {"asOf": asof.isoformat(), "since": since.isoformat(), "roles": roles_idx,
+       "companies": list(companies), "cities": list(cities), "rows": rows}
+with open(offers_out, "w", encoding="utf8") as f:
+    f.write("/* =============================================================\n"
+            "   OFFERS — полный список вакансий без дублей (JobHunt.pl). ГЕНЕРИРУЕТСЯ\n"
+            "   tools/vacancies/build.py, руками не править; страница грузит файл лениво\n"
+            "   при открытии режима «Вакансии».\n"
+            "   rows[i] = [дней от since, индекс в roles, индекс в companies, индекс в cities,\n"
+            "              уровень (0 junior / 1 mid / 2 senior / -1 нет), в Варшаве (0/1),\n"
+            "              название, slug на jobhunt.pl/oferta/, склеено дублей]; сначала новые.\n"
+            "   ============================================================= */\n")
+    f.write("const OFFERS = " + json.dumps(off, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print("offers.js:", len(rows), "строк,", os.path.getsize(offers_out) // 1024, "КБ")
 print(json.dumps(stats, indent=1, ensure_ascii=False))

@@ -88,6 +88,18 @@ on("cur","change",e=>{state.cur=e.target.value;renderGrid();renderTech();if(stat
 
 on("reset","click",()=>resetFilters("roles"));
 
+/* режим «Вакансии» */
+on("oq","input",e=>{state.oQ=e.target.value;state.oShown=100;renderOfferList();});
+on("osort","change",e=>{state.oSort=e.target.value;state.oShown=100;renderOfferList();});
+on("orole","change",e=>{state.oRole=e.target.value;state.oShown=100;renderOfferList();});
+on("ofrom","change",e=>{state.oFrom=e.target.value;state.oShown=100;renderOfferList();});
+on("oto","change",e=>{state.oTo=e.target.value;state.oShown=100;renderOfferList();});
+on("ocity","change",e=>{state.oCity=e.target.value;state.oShown=100;renderOfferList();});
+on("olevel","change",e=>{state.oLevel=e.target.value;state.oShown=100;renderOfferList();});
+on("opresets","click",e=>{const b=e.target.closest("[data-op]");if(b)applyOfferPreset(b.dataset.op);});
+on("omore","click",e=>{if(e.target.closest("[data-more]")){state.oShown+=200;renderOfferList();}});
+on("oreset","click",resetOffers);
+
 /* красная звёздочка: отметить «убрать» / снять отметку */
 function onStar(e){const s=e.target.closest("[data-star],[data-fav]");if(!s)return false;
   e.stopPropagation();e.preventDefault();
@@ -103,13 +115,16 @@ function onMarkBtn(){state.hideMarked=!state.hideMarked;saveMarks();renderMarkBt
 on("mark","click",onMarkBtn);
 on("tmark","click",onMarkBtn);
 
-on("grid","click",e=>{if(onStar(e))return;const b=e.target.closest("[data-id]");if(!b)return;
+on("grid","click",e=>{if(onStar(e))return;
+  const o=e.target.closest("[data-offers]"); if(o){e.stopPropagation();openOffers(o.dataset.offers);return;}
+  const b=e.target.closest("[data-id]");if(!b)return;
   state.open=b.dataset.id;state.tab="about";renderModal();});
 on("tgrid","click",e=>{if(onStar(e))return;const b=e.target.closest("[data-id]");
   if(b){state.open=b.dataset.id;state.tab="about";renderModal();return;}
   const c=e.target.closest("[data-techcard]"); if(c){state.openTech=c.dataset.techcard;renderModal();}});
 on("modal","click",e=>{
   if(e.target.closest("#closeBtn")){closeModal();return;}
+  const oo=e.target.closest("[data-offers]"); if(oo){const id=oo.dataset.offers;closeModal();openOffers(id);return;}
   const rc=e.target.closest("[data-role]"); if(rc){state.openTech=null;state.open=rc.dataset.role;state.tab="dyn";renderModal();return;}
   const tb=e.target.closest("[data-t]"); if(tb){state.tab=tb.dataset.t;renderModal();return;}
   const tc=e.target.closest("[data-tech]");

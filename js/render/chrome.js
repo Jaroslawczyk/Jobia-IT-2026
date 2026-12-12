@@ -91,12 +91,16 @@ function renderChrome(){
 
   renderMarkBtns();
 
-  $("modes").innerHTML = [["roles","byRoles"],["tech","byTech"]]
+  $("modes").innerHTML = [["roles","byRoles"],["tech","byTech"],["offers","byOffers"]]
     .map(([v,k])=>`<button class="mode ${state.mode===v?"on":""}" data-m="${v}">${t(k)}</button>`).join("");
   $("rolesView").style.display = state.mode==="roles"?"":"none";
   $("techView").style.display  = state.mode==="tech"?"":"none";
+  $("offersView").style.display = state.mode==="offers"?"":"none";
+  $("facts").style.display = state.mode==="offers"?"none":"";
+  $("regions").style.visibility = state.mode==="offers"?"hidden":"";   // регион в списке вакансий не выбирается   // в списке вакансий факты и график рынка не нужны
 
   $("sources").innerHTML = langSources();
+  if(state.mode==="offers") renderOffers();
 }
 
 /* кнопки «★ отмеченные: скрыты / показаны (N)» в обоих режимах */

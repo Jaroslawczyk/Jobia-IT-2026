@@ -1,0 +1,138 @@
+/* =============================================================
+   Режим «Вакансии» — полный список вакансий без дублей
+   -------------------------------------------------------------
+   Данные (js/data/offers.js, объект OFFERS) грузятся лениво — при первом открытии режима:
+   файл около 2 МБ (≈ 0,5 МБ по сети со сжатием), поэтому в обычный запуск страницы не входит.
+   Каждая строка — одна вакансия с датой публикации, компанией, городом, уровнем и ссылкой
+   на jobhunt.pl; дубли уже склеены (компания + название + город).
+
+   loadOffers      — подгрузить offers.js (один раз)
+   renderOffers    — каркас фильтров + список (вызывается из renderChrome, когда режим открыт)
+   renderOfferList — отфильтровать и нарисовать список (быстро, на каждый ввод)
+   openOffers      — перейти в режим «Вакансии» из карточки направления (с фильтром по нему)
+   applyOfferPreset / resetOffers — быстрые периоды и сброс
+   offersTotalFor  — сколько всего вакансий у направления за весь срез (для кнопки в карточке)
+   ============================================================= */
+
+let _offersState = "idle";        // idle → loading → ready | error
+let _offerIdx = null;             // подготовленные данные: даты, признаки городов, подписи
+
+const offersTotalFor = r => { const v = VAC.roles[r.id]; return v ? v.pl.reduce((s, x) => s + x, 0) : 0; };
+
+function loadOffers(cb) {
+  if (typeof OFFERS !== "undefined") { _offersState = "ready"; return cb(); }
+  if (_offersState === "loading") return;
+  _offersState = "loading";
+  const s = document.createElement("script");
+  s.src = "js/data/offers.js?v=20261212b";
+  s.onload = () => { _offersState = "ready"; cb(); };
+  s.onerror = () => { _offersState = "error"; cb(); };
+  document.head.appendChild(s);
+}
+
+/* ГГГГ-ММ-ДД ↔ номер дня от OFFERS.since */
+const _dayMs = 864e5;
+const _isoMs = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+const dayOf = iso => Math.round((_isoMs(iso) - _isoMs(OFFERS.since)) / _dayMs);
+const isoOf = d => new Date(_isoMs(OFFERS.since) + d * _dayMs).toISOString().slice(0, 10);
+
+function prepOffers() {
+  if (_offerIdx) return _offerIdx;
+  const remote = OFFERS.cities.map(c => /zdaln|remote/i.test(c));
+  const lastDay = dayOf(OFFERS.asOf);
+  _offerIdx = { remote, lastDay, counts: OFFERS.roles.map(() => 0) };
+  for (const r of OFFERS.rows) _offerIdx.counts[r[1]]++;
+  return _offerIdx;
+}
+
+const offerRoleName = id => { const r = ROLES.find(x => x.id === id); return r ? tr(r, "name") : t("of_other"); };
+const LEVEL_KEYS = ["junior", "mid", "senior"];
+
+function offerPresets() {
+  const last = OFFERS.asOf, d = n => isoOf(dayOf(last) - n);
+  const m0 = VAC.months[VAC.months.length - 1] + "-01", m3 = VAC.months[VAC.months.length - 3] + "-01";
+  return [["7", t("of_p7"), d(6), last], ["30", t("of_p30"), d(29), last], ["m", t("p_m"), m0, last], ["3", t("p_3"), m3, last], ["all", t("of_pall"), "", ""]];
+}
+
+function renderOffers() {
+  const list = $("olist");
+  if (typeof OFFERS === "undefined") {
+    $("ocount").textContent = "";
+    list.innerHTML = `<div class="of-note">${_offersState === "error" ? t("of_err") : t("of_loading")}</div>`;
+    $("omore").innerHTML = "";
+    loadOffers(() => { if (state.mode === "offers") renderOffers(); });
+    return;
+  }
+  const ix = prepOffers();
+  $("oq").placeholder = t("of_search"); $("oreset").textContent = t("reset"); $("onote").textContent = t("of_src");
+  $("osort").innerHTML = optionList(state.oSort, [["new", `${t("t_gsort")}: ${t("of_s_new")}`], ["old", `${t("t_gsort")}: ${t("of_s_old")}`], ["co", `${t("t_gsort")}: ${t("of_s_co")}`]]);
+  $("orole").innerHTML = optionList(state.oRole, [["all", `${t("of_role")}: ${t("allDirs")} (${fmt(OFFERS.rows.length)})`]].concat(
+    OFFERS.roles.map((id, i) => [id, `${offerRoleName(id)} (${fmt(ix.counts[i])})`]).sort((a, b) => a[0] === "other" ? 1 : b[0] === "other" ? -1 : a[1].localeCompare(b[1], state.lang))));
+  $("ocity").innerHTML = optionList(state.oCity, [["all", `${t("of_city")}: ${t("any")}`], ["waw", t("waw")], ["remote", t("of_remote")], ["other", t("of_other_city")]]);
+  $("olevel").innerHTML = optionList(state.oLevel, [["all", `${t("of_level")}: ${t("any")}`], ["0", "junior"], ["1", "mid"], ["2", "senior"], ["-1", t("of_nolevel")]]);
+  $("ofrom").min = $("oto").min = OFFERS.since; $("ofrom").max = $("oto").max = OFFERS.asOf;
+  $("ofrom").value = state.oFrom; $("oto").value = state.oTo; $("oq").value = state.oQ;
+  $("ofrom").title = t("of_from"); $("oto").title = t("of_to");
+  $("ofrom").setAttribute("aria-label", t("of_from")); $("oto").setAttribute("aria-label", t("of_to"));
+  renderOfferList();
+}
+
+function renderOfferList() {
+  if (typeof OFFERS === "undefined") return;
+  const ix = prepOffers(), roleIdx = state.oRole === "all" ? -2 : OFFERS.roles.indexOf(state.oRole);
+  const a = state.oFrom ? dayOf(state.oFrom) : -1e9, b = state.oTo ? dayOf(state.oTo) : 1e9;
+  const q = state.oQ.trim().toLowerCase(), lv = state.oLevel === "all" ? null : +state.oLevel;
+  let rows = OFFERS.rows.filter(r => {
+    if (r[0] < a || r[0] > b) return false;
+    if (roleIdx !== -2 && r[1] !== roleIdx) return false;
+    if (lv !== null && r[4] !== lv) return false;
+    if (state.oCity === "waw" && !r[5]) return false;
+    if (state.oCity === "remote" && !ix.remote[r[3]]) return false;
+    if (state.oCity === "other" && (r[5] || ix.remote[r[3]])) return false;
+    if (q && !(r[6] + " " + OFFERS.companies[r[2]] + " " + OFFERS.cities[r[3]]).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (state.oSort === "old") rows = rows.slice().sort((x, y) => x[0] - y[0]);
+  else if (state.oSort === "co") rows = rows.slice().sort((x, y) => OFFERS.companies[x[2]].localeCompare(OFFERS.companies[y[2]]) || y[0] - x[0]);
+  const total = rows.length, shown = rows.slice(0, state.oShown);
+  $("ocount").textContent = `${t("shown")} ${fmt(shown.length)} / ${fmt(total)} · ${t("of_total")}: ${fmt(OFFERS.rows.length)} · ${t("of_asof")} ${OFFERS.asOf}`;
+  // быстрые периоды: подсветить совпавший
+  $("opresets").innerHTML = offerPresets().map(([id, label, f, to]) =>
+    `<button class="chip ${state.oFrom === f && state.oTo === (id === "all" ? "" : to) ? "on" : ""}" data-op="${id}" style="color:${C.cyan};border-color:${C.cyan}55">${esc(label)}</button>`).join("");
+  let prev = null, html = "";
+  for (const r of shown) {
+    const iso = isoOf(r[0]);
+    if (state.oSort !== "co" && iso !== prev) { html += `<div class="of-day">${esc(offerDate(iso))}</div>`; prev = iso; }
+    const co = OFFERS.companies[r[2]], city = OFFERS.cities[r[3]];
+    html += `<a class="offer" href="https://jobhunt.pl/oferta/${encodeURIComponent(r[7])}" target="_blank" rel="noopener noreferrer">
+      <span class="of-t">${esc(r[6])}</span>
+      <span class="of-m">${esc(co || "—")}${city ? " · " + esc(city) : ""}${state.oSort === "co" ? " · " + esc(iso) : ""}</span>
+      <span class="of-tags">${r[4] >= 0 ? `<span class="of-tag lv${r[4]}">${LEVEL_KEYS[r[4]]}</span>` : ""}<span class="of-tag">${esc(offerRoleName(OFFERS.roles[r[1]]))}</span>${r[8] ? `<span class="of-tag dup" title="${esc(t("of_dups_tip"))}">${t("of_dups")} ${r[8]}</span>` : ""}</span></a>`;
+  }
+  $("olist").innerHTML = total ? html : `<div class="of-note">${t("of_none")}</div>`;
+  $("omore").innerHTML = total > shown.length ? `<button type="button" class="of-open" data-more="1">${t("of_more")} (${fmt(total - shown.length)})</button>` : "";
+}
+
+const offerDate = iso => { try { return new Date(iso + "T12:00:00Z").toLocaleDateString(state.lang === "ru" ? "ru-RU" : state.lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch (e) { return iso; } };
+
+function applyOfferPreset(id) {
+  const p = offerPresets().find(x => x[0] === id); if (!p) return;
+  state.oFrom = p[2]; state.oTo = id === "all" ? "" : p[3]; state.oShown = 100;
+  $("ofrom").value = state.oFrom; $("oto").value = state.oTo; renderOfferList();
+}
+
+function resetOffers() {
+  Object.assign(state, { oRole: "all", oQ: "", oFrom: "", oTo: "", oCity: "all", oLevel: "all", oSort: "new", oShown: 100 });
+  renderOffers();
+}
+
+/* из карточки направления / плашки «PL N вакансий»: открыть список этого направления;
+   период берём тот же, что выбран фильтром «Вакансии за» */
+function openOffers(roleId) {
+  Object.assign(state, { mode: "offers", oRole: roleId, oQ: "", oCity: "all", oLevel: "all", oSort: "new", oShown: 100 });
+  const n = VAC.months.length;
+  state.oFrom = state.period === "m" ? VAC.months[n - 1] + "-01" : state.period === "3" ? VAC.months[n - 3] + "-01" : "";
+  state.oTo = "";
+  renderChrome();
+  window.scrollTo(0, 0);
+}

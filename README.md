@@ -44,12 +44,26 @@ python3 -I <repo>/tools/vacancies/build.py /tmp/jh/offers.jsonl 2026-12-12 <repo
 python3 -I <repo>/tools/vacancies/apply_shares.py                            # role shares and Warsaw shares
 ```
 
+`build.py` also writes `js/data/offers.js` (the full list) next to `vacancies.js`; bump the `?v=` of that file in `js/render/offers.js` after a refresh so browsers do not serve the old copy.
+
 `classify.py` holds the rules “posting title → role of the atlas”; `build.py` prints
 statistics (how many duplicates were merged, how many postings fit no role).
 `apply_shares.py` recomputes `pl.share` and `pl.waw` in `js/data/roles.js` from the same
 data. Salary bands are a separate layer (see `js/data/roles.js`) and are not touched by
 these scripts. The portal’s `robots.txt` disallows its API, so the scripts use only the
 sitemap and ordinary pages, six requests in parallel.
+
+## “Openings” mode — the full list
+
+The third mode lists **every opening** (15,733 without duplicates), each with a link to its
+page on jobhunt.pl, so the counts on the cards can be checked. Filters: track, publication
+date (quick periods 7 days / 30 days / this month / 3 months / everything, or your own
+from–to dates), city (Warsaw / remote / other), level, and text search over title, company
+and city; sorting by date or company. The list is loaded lazily from `js/data/offers.js`
+(about 2 MB, ≈ 0.5 MB over the network with compression), only when the mode is opened. From
+a role card, the “All openings” button or a click on the “PL N openings” badge opens the list
+for that role with the same period. The date is JobHunt’s `datePosted` — the publication
+date at the aggregator; the opening may have appeared earlier on the original portal.
 
 ## Charts 2020 → 2030 (market, role, technology)
 
@@ -109,6 +123,7 @@ css/
     _role-card.css         — card in the grid
     _metrics.css           — openings badge, study time, “where it leads” links, latest openings
     _chart.css             — charts, scenario panel, requirements timeline
+    _offers.css            — the “Openings” mode
     _sources.css           — “Sources” block
     _modal.css             — modal window
     _notes.css             — .note / .fine
@@ -126,6 +141,7 @@ js/
     learning.js            — LEARN: baseline study-time estimates
     roles.js               — ROLES: 39 career tracks
     vacancies.js           — VAC: de-duplicated openings by month (GENERATED, see above)
+    offers.js              — OFFERS: the full list of openings (GENERATED, loaded lazily)
     history.js             — HIST: published points and estimates 2020–2026, forecast
                              scenarios to 2030; AIFC — the “with AI outlook” scenario
     requirements.js        — REQ: how requirements changed, 2020 → 2027
@@ -164,6 +180,7 @@ js/i18n/                   — other languages, loaded LAZILY on selection
     history-model.js       — monthly series and scenarios from HIST/AIFC (HM.series)
   render/                  — render functions (write into containers by id)
     chart.js               — interactive SVG chart (date window, tooltip, scenarios)
+    offers.js              — the “Openings” mode: filters + list
     chrome.js              — renderChrome: page frame
     regions.js             — renderRegions: regions + facts + market chart
     categories.js          — renderCats: group chips

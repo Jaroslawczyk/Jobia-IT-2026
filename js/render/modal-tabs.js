@@ -63,7 +63,7 @@ function demandAll(r){
       <div class="box"><span class="lbl">${t("share")}</span><div class="big">${r.pl.share!=null?r.pl.share+"%":"—"}</div></div>
       <div class="box"><span class="lbl">${t("offers_p")} · ${esc(periodLabel(state.period))}</span><div class="big">${fmt(pc)}</div></div>
       <div class="box" style="flex:2"><span class="lbl">2025 → 2026</span><div style="font-size:13px;margin-top:4px;line-height:1.5">${esc(trPlYoy(r))}</div></div>
-    </div>${freshList(r)}<div class="fine">${t("fn_demand_pl")}</div><div class="fine">${t("fn_dedupe")}</div>`)
+    </div>${freshList(r)}<button type="button" class="of-open" data-offers="${esc(r.id)}">${t("of_open")} (${fmt(offersTotalFor(r))}) →</button><div class="fine">${t("fn_demand_pl")}</div><div class="fine">${t("fn_dedupe")}</div>`)
    +regBlock("waw",t("waw"),`<div class="kv"><div class="box"><span class="lbl">${t("offers_p")} · ${esc(periodLabel(state.period))}</span><div class="big">${fmt(wc)}</div></div>
       <div class="box"><span class="lbl">${t("lbl_capshare")}</span><div class="big">${r.pl.share!=null?Math.round((r.pl.waw!=null?r.pl.waw:WAW_SHARE)*100)+"%":"—"}</div></div>
       <div class="box" style="flex:2"><div style="font-size:13px;margin-top:4px;line-height:1.5">${t("fn_waw_jobs")}</div></div></div>

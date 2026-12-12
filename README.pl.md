@@ -43,12 +43,26 @@ python3 -I <repo>/tools/vacancies/build.py /tmp/jh/offers.jsonl 2026-12-12 <repo
 python3 -I <repo>/tools/vacancies/apply_shares.py                            # udziały ról i Warszawy
 ```
 
+`build.py` zapisuje też `js/data/offers.js` (pełna lista) obok `vacancies.js`; po odświeżeniu podbij `?v=` tego pliku w `js/render/offers.js`, aby przeglądarka nie zwracała starej kopii.
+
 `classify.py` zawiera reguły „tytuł oferty → rola w atlasie”; `build.py` wypisuje statystyki
 (ile duplikatów scalono, ile ofert nie pasuje do żadnej roli). `apply_shares.py` przelicza
 `pl.share` i `pl.waw` w `js/data/roles.js` z tych samych danych. Widełki płacowe to osobna
 warstwa (patrz `js/data/roles.js`) i te skrypty ich nie zmieniają. `robots.txt` portalu
 zabrania korzystania z jego API, dlatego skrypty używają tylko sitemapy i zwykłych stron,
 po sześć zapytań równolegle.
+
+## Tryb „Oferty” — pełna lista
+
+Trzeci tryb pokazuje **każdą ofertę** (15 733 bez duplikatów) z linkiem do jej strony na
+jobhunt.pl, dzięki czemu liczby na kartach można sprawdzić. Filtry: ścieżka, data publikacji
+(szybkie okresy 7 dni / 30 dni / ten miesiąc / 3 miesiące / całość lub własne daty od–do),
+miasto (Warszawa / zdalnie / inne), poziom oraz wyszukiwanie po tytule, firmie i mieście;
+sortowanie wg daty lub firmy. Lista wczytuje się leniwie z `js/data/offers.js` (ok. 2 MB,
+≈ 0,5 MB w sieci po kompresji) dopiero po otwarciu trybu. Z karty roli przycisk „Wszystkie
+oferty” lub kliknięcie plakietki „PL N ofert” otwiera listę tej roli z tym samym okresem.
+Data to `datePosted` ze znaczników JobHunt, czyli data publikacji w agregatorze; na portalu
+źródłowym oferta mogła pojawić się wcześniej.
 
 ## Wykresy 2020 → 2030 (rynek, rola, technologia)
 
@@ -107,6 +121,7 @@ css/
     _role-card.css         — karta w siatce
     _metrics.css           — plakietka ofert, czas nauki, linki „dokąd prowadzi”, najnowsze oferty
     _chart.css             — wykresy, panel scenariusza AI, oś czasu wymagań
+    _offers.css            — tryb „Oferty”
     _sources.css           — blok „Źródła”
     _modal.css             — okno modalne
     _notes.css             — .note / .fine
@@ -124,6 +139,7 @@ js/
     learning.js            — LEARN: bazowe szacunki czasu nauki
     roles.js               — ROLES: 39 ścieżek
     vacancies.js           — VAC: oferty bez duplikatów wg miesięcy (GENEROWANY, patrz wyżej)
+    offers.js              — OFFERS: pełna lista ofert (GENEROWANY, ładowany leniwie)
     history.js             — HIST: opublikowane punkty i szacunki 2020–2026, scenariusze
                              prognozy do 2030; AIFC — scenariusz „z perspektywą AI”
     requirements.js        — REQ: jak zmieniały się wymagania, 2020 → 2027
@@ -162,6 +178,7 @@ js/i18n/                   — pozostałe języki, ładowane LENIWIE po wybraniu
     history-model.js       — miesięczne serie i scenariusze z HIST/AIFC (HM.series)
   render/                  — funkcje rysujące (piszą do kontenerów po id)
     chart.js               — interaktywny wykres SVG (okno dat, podpowiedź, scenariusze)
+    offers.js              — tryb „Oferty”: filtry + lista
     chrome.js              — renderChrome: szkielet strony
     regions.js             — renderRegions: regiony + fakty + wykres rynku
     categories.js          — renderCats: chipy grup

@@ -144,6 +144,21 @@ function dayTab(r){
       ${d.moments.map(m=>`<li>${esc(m)}</li>`).join("")}</ul></div>`;
 }
 
+/* вкладка «Динамика 2020–2030»: график вакансий и вилок + таймлайн требований */
+function dynTab(r){
+  const q=REQ[r.id];
+  const stage=(y,txt,fc)=>`<div class="req-i ${fc?"fc":""}"><b>${t("req_"+y)}</b><span>${esc(txt)}</span></div>`;
+  const tags=q?`<div class="req-tags">${(q.up||[]).map(x=>`<span class="req-tag up">▲ ${esc(x)}</span>`).join("")}${(q.down||[]).map(x=>`<span class="req-tag down">▼ ${esc(x)}</span>`).join("")}</div>`:"";
+  return `<div class="box" style="margin-bottom:14px"><div id="roleChart"></div></div>
+    <div class="grp"><b style="color:${C.cyan}">${t("dyn_req")}</b><span></span></div>
+    ${ruOnly()}
+    ${q?`<div class="req">${stage("2020",q.a)}${stage("2023",q.b)}${stage("2026",q.c)}${stage("2027",q.d,true)}</div>${tags}`:`<div class="box">—</div>`}`;
+}
+function mountDyn(r){
+  const el=$("roleChart"); if(!el) return;
+  mountChart(el,m=>HM.series(histEntRole(r),m),{note:m=>t("dyn_note_role")+(m==="ai"?" "+t("dyn_note_ai"):""),label:tr(r,"name"),aiPanel:()=>aiPanelRole(r)});
+}
+
 function tabBody(r){
   const cat=catOf(r.cat);
   if(state.tab==="about") return `<p>${esc(tr(r,"about"))}</p>
@@ -154,6 +169,7 @@ function tabBody(r){
   if(state.tab==="stack")  return ruOnly()+stackTab(r);
   if(state.tab==="salary") return ruOnly()+salaryAll(r);
   if(state.tab==="demand") return ruOnly()+demandAll(r);
+  if(state.tab==="dyn")    return dynTab(r);
   if(state.tab==="ai")     return aiTab(r);
   if(state.tab==="pros") return `<div class="two">
     <div class="pros"><h4 style="color:${C.lime}">+</h4><ul>${trList(r,"pros").map(p=>`<li><span style="color:${C.lime}">+</span><span>${esc(p)}</span></li>`).join("")}</ul></div>
@@ -165,4 +181,4 @@ function tabBody(r){
 }
 
 const TABS=[["about","t_about"],["day","t_day"],["skills","t_skills"],["stack","t_stack"],["salary","t_salary"],
-  ["demand","t_demand"],["ai","t_ai"],["pros","t_pros"],["passive","t_passive"]];
+  ["demand","t_demand"],["dyn","t_dyn"],["ai","t_ai"],["pros","t_pros"],["passive","t_passive"]];

@@ -64,7 +64,7 @@ function renderTech(){
   list=list.slice().sort(by);
 
   $("tcount").textContent=`${t("shown")} ${list.length} / ${TECHS.length}`;
-  $("tgrid").innerHTML=list.map(x=>`<div class="role ${isMarked("t:"+x.n)?"marked":""} ${isFav("t:"+x.n)?"faved":""}" style="cursor:default">
+  $("tgrid").innerHTML=list.map(x=>`<div class="role ${isMarked("t:"+x.n)?"marked":""} ${isFav("t:"+x.n)?"faved":""}" data-techcard="${esc(x.n)}" title="${esc(t("tech_chart"))}" style="cursor:pointer">
       <span class="top"><span class="nm">${esc(x.n)}</span>
         <span style="display:flex;gap:8px;align-items:center"><span class="tagx" style="color:${C.amber};border:1px solid ${C.amber}55">${esc(kindName(x.k))}</span>${starHtml("t:"+x.n)}</span></span>
       <span class="tg" style="color:#C2D2EA">${esc(techW(x))}</span>

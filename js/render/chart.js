@@ -16,14 +16,15 @@
 const CH_LV = [{ k: "jun", color: "#7CF08A" }, { k: "mid", color: "#4DE8FF" }, { k: "sen", color: "#FF5C9A" }];
 const CH_CAT_COLORS = { dev: "#4DE8FF", data: "#7CF08A", infra: "#FFC65C", sec: "#FF5C9A", qa: "#9BB4FF", prod: "#C79BFF", biz: "#FF9A6C" };
 
-function mountChart(el, S, opts) {
+function mountChart(el, build, opts) {
   opts = opts || {};
+  /* build(mode) → ряды; mode — «по текущим данным» (base) или «с перспективой ИИ» (ai), общий для всех графиков */
+  let S = build(state.fcMode), stacks, byLv;
   const N = S.months.length, last = N - 1, now = S.nowIdx;
-  /* стопки: цвет и подпись зависят от режима (уровни или группы) */
-  const stacks = S.stacks.map(s => s.lv != null
+  const mkStacks = () => S.stacks.map(s => s.lv != null
     ? Object.assign({}, s, { color: CH_LV[s.lv].color, label: t("ch_" + CH_LV[s.lv].k) })
     : Object.assign({}, s, { color: CH_CAT_COLORS[s.cat] || C.dim, label: catName(s.cat) }));
-  const byLv = S.stacks[0].lv != null;
+  stacks = mkStacks(); byLv = S.stacks[0].lv != null;
   const st = { a: 0, b: last, vac: true, pay: true, sk: stacks.map(() => true), pk: [true, true, true], hover: null, preset: "all" };
   const PRESETS = [["6m", "ch_6m", [now - 5, now]], ["1y", "ch_1y", [now - 11, now]], ["3y", "ch_3y", [now - 35, now]],
     ["5y", "ch_5y", [now - 59, now]], ["hist", "ch_hist", [0, now]], ["fc", "ch_fc_r", [now - 11, last]], ["all", "ch_all", [0, last]]];
@@ -37,7 +38,7 @@ function mountChart(el, S, opts) {
   };
   const nice = (max, n) => { const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), f = raw / p;
     const s = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; return { step: s, max: Math.ceil(max / s - 1e-9) * s }; };
-  const short = v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString(state.lang) + "k" : String(Math.round(v));
+  const short = v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString(state.lang) + "k" : v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v));
   const rate = () => (typeof curObj === "function" ? curObj().rate || 1 : 1);
   /* линия зарплат уровня k показывается: в режиме «уровни» — вместе со стопкой того же уровня */
   const payOn = k => st.pay && (byLv ? st.sk[stacks.findIndex(s => s.lv === k)] : st.pk[k]);
@@ -61,17 +62,18 @@ function mountChart(el, S, opts) {
       g += `<line x1="${ml}" x2="${W - mr}" y1="${Yv(v)}" y2="${Yv(v)}" class="ch-grid"/>` + (st.vac ? `<text x="${ml - 6}" y="${Yv(v) + 4}" text-anchor="end" class="ch-ax">${short(v)}</text>` : "");
     }
     if (st.pay) for (let v = 0; v <= py.max + 1e-9; v += py.step) g += `<text x="${W - mr + 6}" y="${Yp(v) + 4}" class="ch-ax ch-axr">${short(v * rate())}</text>`;
-    const every = n <= 14 ? 1 : n <= 40 ? 3 : n <= 90 ? 6 : 12;
+    let every = n <= 14 ? 1 : n <= 40 ? 3 : n <= 90 ? 6 : 12;
+    while (every * step < 46 && every < 24) every = every === 1 ? 3 : every === 3 ? 6 : every === 6 ? 12 : 24;   // на узком экране подписи реже
     for (let i = a; i <= b; i++) {
       const m = +S.months[i].slice(5);
-      if (every === 12 ? m === 1 : (m - 1) % every === 0) {
+      if (every >= 12 ? m === 1 && (every === 12 || +S.months[i].slice(0, 4) % 2 === 0) : (m - 1) % every === 0) {
         const x = X(i) - step / 2;
-        g += `<line x1="${x}" x2="${x}" y1="${mt + ph}" y2="${mt + ph + 4}" class="ch-tick"/><text x="${x + 3}" y="${H - 8}" class="ch-ax">${every === 12 ? S.months[i].slice(0, 4) : (m === 1 || i === a ? mlabel(i, true) : mlabel(i))}</text>`;
+        g += `<line x1="${x}" x2="${x}" y1="${mt + ph}" y2="${mt + ph + 4}" class="ch-tick"/><text x="${x + 3}" y="${H - 8}" class="ch-ax">${every >= 12 ? S.months[i].slice(0, 4) : (m === 1 || i === a ? mlabel(i, true) : mlabel(i))}</text>`;
       }
     }
     if (b > now) {
       const x0 = Math.max(ml, X(Math.max(a, now + 1)) - step / 2);
-      g += `<rect x="${x0}" y="${mt}" width="${W - mr - x0}" height="${ph}" class="ch-fcz"/><text x="${x0 + 6}" y="${mt + 12}" class="ch-lab">${t("ch_fc")}</text>`;
+      g += `<rect x="${x0}" y="${mt}" width="${W - mr - x0}" height="${ph}" class="ch-fcz${S.mode === "ai" ? " ai" : ""}"/><text x="${x0 + 6}" y="${mt + 12}" class="ch-lab">${t("ch_fc")}${S.mode === "ai" ? " · " + t("fc_ai") : ""}</text>`;
     }
     if (now >= a && now <= b) g += `<line x1="${X(now) + step / 2}" x2="${X(now) + step / 2}" y1="${mt}" y2="${mt + ph}" class="ch-now"/><text x="${X(now) + step / 2 - 4}" y="${mt + 12}" text-anchor="end" class="ch-lab">${t("ch_today")}</text>`;
     if (st.vac) {
@@ -124,12 +126,14 @@ function mountChart(el, S, opts) {
     stacks.map((s, j) => chip("s" + j, esc(s.label), s.color, st.sk[j])).join("") +
     chip("pay", t("ch_pay"), "#FFC65C", st.pay, true) +
     (byLv ? "" : CH_LV.map((l, k) => chip("p" + k, t("ch_" + l.k), l.color, st.pk[k], true)).join("")) + `</div>`;
+  const modeHtml = () => `<div class="ch-mode" role="group"><span>${t("fc_mode")}:</span>` +
+    [["base", "fc_base"], ["ai", "fc_ai"]].map(([v, k]) => `<button type="button" class="ch-pre ${S.mode === v ? "on" : ""} ${v === "ai" ? "ai" : ""}" data-fm="${v}">${t(k)}</button>`).join("") + `</div>`;
   const presetsHtml = () => `<div class="ch-presets" role="group">` + PRESETS.map(([id, key]) => `<button type="button" class="ch-pre ${st.preset === id ? "on" : ""}" data-pre="${id}">${t(key)}</button>`).join("") +
     `<span class="ch-range">${mlabel(Math.round(st.a), true)} — ${mlabel(Math.round(st.b), true)}</span></div>`;
   const keyHtml = () => `<div class="ch-key"><span><i class="ch-k-src"></i>${t("ch_src")}</span><span><i class="ch-k-est"></i>${t("ch_est")}</span><span><i class="ch-k-fc"></i>${t("ch_fc")}</span></div>`;
 
   function render() {
-    el.innerHTML = `<div class="ch">${presetsHtml()}<div class="ch-main">${draw()}<div class="ch-tip" hidden></div></div>${drawNav()}${legend()}${keyHtml()}${opts.note ? `<div class="fine ch-note">${opts.note}</div>` : ""}</div>`;
+    el.innerHTML = `<div class="ch">${modeHtml()}${presetsHtml()}<div class="ch-main">${draw()}<div class="ch-tip" hidden></div></div>${drawNav()}${legend()}${keyHtml()}${S.mode === "ai" && opts.aiPanel ? `<div class="ch-ai">${opts.aiPanel()}</div>` : ""}${opts.note ? `<div class="fine ch-note">${typeof opts.note === "function" ? opts.note(S.mode) : opts.note}</div>` : ""}</div>`;
   }
   const redrawMain = () => { const w = el.querySelector(".ch-main"); if (!w) return; const tmp = document.createElement("div"); tmp.innerHTML = draw(); w.querySelector("svg").replaceWith(tmp.firstChild); };
 
@@ -160,7 +164,8 @@ function mountChart(el, S, opts) {
 
   let drag = null;
   el.addEventListener("click", e => {
-    const p = e.target.closest("[data-pre]"), tg = e.target.closest("[data-tg]");
+    const p = e.target.closest("[data-pre]"), tg = e.target.closest("[data-tg]"), fm = e.target.closest("[data-fm]");
+    if (fm) { state.fcMode = fm.dataset.fm; saveFcMode(); S = build(state.fcMode); stacks = mkStacks(); render(); return; }
     if (p) { const pr = PRESETS.find(x => x[0] === p.dataset.pre); setWin(pr[2][0], pr[2][1], pr[0]); return; }
     if (!tg) return;
     const k = tg.dataset.tg;
@@ -205,20 +210,57 @@ function mountChart(el, S, opts) {
   render();
 }
 
-/* ---------- входы для рядов: рынок / направление / технология ---------- */
+/* ---------- входы для рядов: рынок / направление / технология ----------
+   Регион «Варшава» берёт варшавские вакансии и вилки с коэффициентом WAW_K; остальное — вся Польша. */
+const histReg = () => (state.region === "waw" ? "waw" : "pl");
+const histPay = (vals, kk) => vals.map((v, i) => (v ? (histReg() === "waw" ? Math.round(v * WAW_K[kk[i]][0] / 10) * 10 : v) : null));
 function histEntMarket() {
-  return { n6: VAC.total.pl.reduce((s, x) => s + x, 0), payNow: null, lvl: VAC.levels && VAC.levels.total, trend: false };
+  const lv = VAC.levels && VAC.levels.total;
+  /* рынок в целом: ставка ИИ-сценария — средневзвешенная по направлениям (веса — вакансии) */
+  const mix = ROLES.map(r => { const v = VAC.roles[r.id]; return [v ? v[histReg()].reduce((s, x) => s + x, 0) : 0, roleAiRate(r)]; });
+  return { aiMix: mix, n6: VAC.total[histReg()].reduce((s, x) => s + x, 0), payNow: histReg() === "waw" ? HIST.pay[HIST.pay.length - 1].v.map((v, i) => Math.round(v * WAW_K[["jun", "mid", "sen"][i]][0] / 10) * 10) : null, lvl: lv, trend: false };
 }
+const roleAiRate = r => (AIFC.roles[r.id] ? AIFC.roles[r.id].r : (3 - (r.ai ? r.ai.lvl : 3)) * 3);
 function histEntRole(r) {
-  const v = VAC.roles[r.id], n6 = v ? v.pl.reduce((s, x) => s + x, 0) : 0;
-  return { n6, id: r.id, lvl: VAC.levels && VAC.levels.roles[r.id], ai: r.ai && r.ai.lvl,
-    payNow: ["jun", "mid", "sen"].map(k => (r.pl[k] && r.pl[k][0]) || null) };
+  const v = VAC.roles[r.id], n6 = v ? v[histReg()].reduce((s, x) => s + x, 0) : 0;
+  return { n6, id: r.id, aiRate: roleAiRate(r), lvl: VAC.levels && VAC.levels.roles[r.id],
+    payNow: histPay(["jun", "mid", "sen"].map(k => (r.pl[k] && r.pl[k][0]) || null), ["jun", "mid", "sen"]) };
 }
 function histEntTech(x) {
-  const v = VAC.techs && VAC.techs[x.n], n6 = v ? v.pl.reduce((s, a) => s + a, 0) : 0;
+  const v = VAC.techs && VAC.techs[x.n], n6 = v ? v[histReg()].reduce((s, a) => s + a, 0) : 0;
   const rs = x.r.map(id => ROLES.find(y => y.id === id)).filter(Boolean);
-  const ai = rs.length ? rs.reduce((s, r) => s + (r.ai ? r.ai.lvl : 3), 0) / rs.length : 3;
+  /* ставка технологии: своя из AIFC.techs, иначе среднее по направлениям, куда она ведёт, с понижающим коэффициентом */
+  const aiRate = AIFC.techs[x.n] ? AIFC.techs[x.n].r : (rs.length ? rs.reduce((s, r) => s + roleAiRate(r), 0) / rs.length * 0.5 : 0);
   const pay = ["jun", "mid", "sen"].map(k => { const vals = rs.map(r => r.pl[k] && r.pl[k][0]).filter(Boolean); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; });
   const lv = [0, 0, 0]; rs.forEach(r => { const l = VAC.levels && VAC.levels.roles[r.id]; if (l) for (let k = 0; k < 3; k++) lv[k] += l[k]; });
-  return { n6, ai, payNow: pay, lvl: lv[0] + lv[1] + lv[2] ? lv : null, trend: false };
+  return { n6, aiRate, payNow: histPay(pay, ["jun", "mid", "sen"]), lvl: lv[0] + lv[1] + lv[2] ? lv : null, trend: false };
+}
+
+/* ---------- панель «сценарий с перспективой ИИ» под графиком ---------- */
+const aiRate = r => (r > 0 ? "+" : r < 0 ? "−" : "") + String(Math.abs(r)).replace(".", ",") + "%";
+const aiLine = (name, r, note) => `<li><b>${esc(name)}</b> <span class="${r >= 0 ? "up" : "down"}">${aiRate(r)} ${t("ai_yr")}</span>${note && state.lang === "ru" ? `<small>${esc(note)}</small>` : ""}</li>`;
+const aiNum = x => (x > 0 ? "+" : "−") + String(Math.abs(x)).replace(".", state.lang === "en" ? "." : ",");
+const aiLevelsLine = () => `<p>${t("ai_lv")}: junior ${aiNum(AIFC.levelsFc[0])}, mid ${aiNum(AIFC.levelsFc[1])}, senior ${aiNum(AIFC.levelsFc[2])} ${t("ai_pp")}; ${t("ai_pay")}: junior ${aiNum(AIFC.payFc[0])}%, mid ${aiNum(AIFC.payFc[1])}%, senior ${aiNum(AIFC.payFc[2])}% ${t("ai_yr")}.</p>`;
+
+function aiPanelMarket() {
+  const roles = ROLES.map(r => [r, roleAiRate(r)]).sort((a, b) => b[1] - a[1]);
+  const up = roles.filter(x => x[1] > 0).slice(0, 6), down = roles.filter(x => x[1] < 0).reverse().slice(0, 7);
+  const techs = TECHS.map(x => [x, AIFC.techs[x.n]]).filter(x => x[1]);
+  const tup = techs.filter(x => x[1].r > 0).sort((a, b) => b[1].r - a[1].r).slice(0, 7), tdn = techs.filter(x => x[1].r < 0).sort((a, b) => a[1].r - b[1].r).slice(0, 7);
+  const lst = (arr, f) => `<ul>${arr.map(f).join("")}</ul>`;
+  return `<h5>${t("ai_head")}</h5><p>${t("ai_intro")}</p>${aiLevelsLine()}
+    <div class="ai-cols">
+      <div><h6 class="up">${t("ai_up_roles")}</h6>${lst(up, ([r, v]) => aiLine(tr(r, "name"), v, AIFC.roles[r.id] && AIFC.roles[r.id].n))}</div>
+      <div><h6 class="down">${t("ai_down_roles")}</h6>${lst(down, ([r, v]) => aiLine(tr(r, "name"), v, AIFC.roles[r.id] && AIFC.roles[r.id].n))}</div>
+      <div><h6 class="up">${t("ai_up_tech")}</h6>${lst(tup, ([x, v]) => aiLine(x.n, v.r, v.n))}</div>
+      <div><h6 class="down">${t("ai_down_tech")}</h6>${lst(tdn, ([x, v]) => aiLine(x.n, v.r, v.n))}</div>
+    </div><p class="fine">${t("ai_caveat")}</p>`;
+}
+function aiPanelRole(r) {
+  const a = AIFC.roles[r.id], v = roleAiRate(r);
+  return `<h5>${t("ai_head")}</h5><ul>${aiLine(tr(r, "name"), v, a && a.n)}</ul>${aiLevelsLine()}<p class="fine">${t("ai_caveat")}</p>`;
+}
+function aiPanelTech(x) {
+  const a = AIFC.techs[x.n], rate = histEntTech(x).aiRate;
+  return `<h5>${t("ai_head")}</h5><ul>${aiLine(x.n, Math.round(rate * 10) / 10, a ? a.n : "")}</ul>${aiLevelsLine()}<p class="fine">${t("ai_caveat")}</p>`;
 }

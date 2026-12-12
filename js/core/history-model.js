@@ -10,7 +10,8 @@
    HM.flow(scen)      — относительный месячный поток, scen: 0 пессим. / 1 базовый / 2 оптим.
    HM.levels(i)       — [junior, mid, senior] в долях (сумма 1) на месяц i
    HM.pay(k, i, scen) — медиана вилки уровня k (0/1/2), zł
-   HM.series(ent)     — готовые ряды для графика по «сущности» (рынок, направление, технология)
+   HM.series(ent, mode) — готовые ряды по «сущности» (рынок, направление, технология);
+                        mode: "base" — по текущим данным, "ai" — с перспективой ИИ (AIFC)
    ============================================================= */
 
 const HM = (() => {
@@ -73,12 +74,12 @@ const HM = (() => {
   const lvNow = marketNowLevels();
   lvAnch.push([nowIdx, lvNow]);
   const norm = v => { const s = v[0] + v[1] + v[2]; return v.map(x => x / s); };
-  function levels(i, scen) {
+  function levels(i, mode) {
     let v;
     if (i <= lvAnch[0][0]) v = lvAnch[0][1];
     else if (i >= nowIdx) {
-      const yrs = (i - nowIdx) / 12;
-      v = lvNow.map((x, k) => Math.max(0.01, x + HIST.levelsFc[k] / 100 * yrs));
+      const yrs = (i - nowIdx) / 12, d = mode === "ai" ? AIFC.levelsFc : HIST.levelsFc;
+      v = lvNow.map((x, k) => Math.max(0.01, x + d[k] / 100 * yrs));
     } else {
       let j = 0; while (i > lvAnch[j + 1][0]) j++;
       const t = (i - lvAnch[j][0]) / (lvAnch[j + 1][0] - lvAnch[j][0]);
@@ -89,12 +90,12 @@ const HM = (() => {
 
   /* медианы вилок: линейно между якорями, после 2026-12 — сложный процент payFc (± сценарий) */
   const payAnch = HIST.pay.map(p => [idx(p.t), p.v]);
-  function pay(k, i, scen) {
+  function pay(k, i, scen, mode) {
     const a = payAnch, last = a[a.length - 1];
     if (i <= a[0][0]) return a[0][1][k];
     if (i >= last[0]) {
-      const adj = [0.6, 1, 1.3][scen == null ? 1 : scen];
-      return last[1][k] * Math.pow(1 + HIST.payFc[k] * adj / 100, (i - last[0]) / 12);
+      const adj = [0.6, 1, 1.3][scen == null ? 1 : scen], g = (mode === "ai" ? AIFC.payFc : HIST.payFc)[k];
+      return last[1][k] * Math.pow(1 + g * adj / 100, (i - last[0]) / 12);
     }
     let j = 0; while (i > a[j + 1][0]) j++;
     const t = (i - a[j][0]) / (a[j + 1][0] - a[j][0]);
@@ -124,23 +125,47 @@ const HM = (() => {
      Возвращает ряды по месяцам: bars[k] (k = 0/1/2: junior, mid, senior), total, lo/hi (коридор сценариев),
      pay[k], payLo/payHi, kinds. Столбцы = новые вакансии в месяц в масштабе наших данных:
      сумма последних 6 фактических месяцев = ent.n6. */
-  function series(ent) {
+  /* множитель роста от ИИ-сценария: ставка r (% в год) накапливается по месяцам после «сегодня»,
+     эффект нарастает по годам (AIFC.ramp); dr — сдвиг ставки для границ коридора */
+  function aiFactor(r, i, dr) {
+    if (i <= nowIdx) return 1;
+    let f = 1;
+    for (let j = nowIdx + 1; j <= i; j++) {
+      const y = +months[j].slice(0, 4), ramp = AIFC.ramp[y] == null ? 1.5 : AIFC.ramp[y];
+      f *= Math.pow(1 + ((r + (dr || 0)) * ramp) / 100, 1 / 12);
+    }
+    return f;
+  }
+
+  /* ряды для графика.
+     ent  = { n6: вакансий за последние 6 мес. (наши данные), id?, lvl?: [j,m,s] — измеренные уровни,
+              payNow?: [j,m,s] — зарплаты направления в 2026 (UoP), aiRate?: ставка ИИ-сценария, % в год,
+              aiMix?: [[вес, ставка], …] — для рынка в целом, trend?: false }
+     mode = "base" (по текущим данным) | "ai" (с перспективой ИИ)
+     Столбцы = новые вакансии в месяц в масштабе наших данных: сумма последних 6 фактических
+     месяцев = ent.n6. */
+  function series(ent, mode) {
+    mode = mode === "ai" ? "ai" : "base";
     const scale = ent.n6 / ref6;
-    const aiAdj = ent.ai != null ? (3 - ent.ai) * HIST.aiDrag / 100 : 0;   // доля роста в год от риска ИИ
-    const growth = (i, scen) => (i > nowIdx ? Math.pow(1 + aiAdj, (i - nowIdx) / 12) : 1);
     const trend = i => (ent.id && ent.trend !== false ? trendAt(ent.id, i) / trendAt(ent.id, nowIdx) : 1);
-    const mk = scen => months.map((_, i) => _flow[scen][i] * scale * trend(i) * growth(i, scen));
-    const base = mk(1), lo = mk(0), hi = mk(2);
+    const ai = (i, dr) => {
+      if (mode !== "ai") return 1;
+      if (ent.aiMix) { let w = 0, f = 0; for (const [wt, r] of ent.aiMix) { w += wt; f += wt * aiFactor(r, i, dr); } return w ? f / w : 1; }
+      return aiFactor(ent.aiRate || 0, i, dr);
+    };
+    const bandDr = mode === "ai" ? AIFC.band : 0;
+    const mk = (scen, dr) => months.map((_, i) => _flow[scen][i] * scale * trend(i) * ai(i, dr));
+    const base = mk(1, 0), lo = mk(0, -bandDr), hi = mk(2, bandDr);
     const adjL = ent.lvl ? (() => { const s = ent.lvl[0] + ent.lvl[1] + ent.lvl[2]; return s ? ent.lvl.map((x, k) => (x / s) / lvNow[k]) : [1, 1, 1]; })() : [1, 1, 1];
     const bars = [0, 1, 2].map(() => []);
     months.forEach((_, i) => {
-      const sh = norm(levels(i).map((x, k) => x * adjL[k]));
+      const sh = norm(levels(i, mode).map((x, k) => x * adjL[k]));
       for (let k = 0; k < 3; k++) bars[k][i] = base[i] * sh[k];
     });
     const pn = ent.payNow;
-    const payS = (k, i, sc) => { const m = pay(k, i, sc), m0 = pay(k, nowIdx, 1); return pn && pn[k] ? pn[k] * m / m0 : m; };
+    const payS = (k, i, sc) => { const m = pay(k, i, sc, mode), m0 = pay(k, nowIdx, 1, mode); return pn && pn[k] ? pn[k] * m / m0 : m; };
     return {
-      months, nowIdx, kinds: months.map((_, i) => kindAt(i)), payKinds: months.map((_, i) => payKind(i)),
+      months, nowIdx, mode, kinds: months.map((_, i) => kindAt(i)), payKinds: months.map((_, i) => payKind(i)),
       total: base, lo, hi,
       /* столбцы: стопка снизу вверх — senior, mid, junior */
       stacks: [2, 1, 0].map(k => ({ key: "lv" + k, lv: k, data: bars[k] })),
@@ -154,15 +179,15 @@ const HM = (() => {
 
   /* рынок «по направлениям»: стопка — группы CATS, внутри считается каждое направление отдельно
      (со своим трендом доли и поправкой на риск ИИ в прогнозе); линии зарплат — по рынку */
-  function seriesCats() {
+  function seriesCats(mode) {
     const mk = () => months.map(() => 0);
     const groups = CATS.map(c => ({ key: c.id, cat: c.id, data: mk() }));
     const tot = mk(), lo = mk(), hi = mk();
     for (const r of ROLES) {
-      const s = series(histEntRole(r)), g = groups.find(x => x.cat === r.cat);
+      const s = series(histEntRole(r), mode), g = groups.find(x => x.cat === r.cat);
       months.forEach((_, i) => { g.data[i] += s.total[i]; tot[i] += s.total[i]; lo[i] += s.lo[i]; hi[i] += s.hi[i]; });
     }
-    const m = series(histEntMarket());
+    const m = series(histEntMarket(), mode);
     return Object.assign({}, m, { total: tot, lo, hi, stacks: groups });
   }
 

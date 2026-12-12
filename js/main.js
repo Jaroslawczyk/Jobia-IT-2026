@@ -30,6 +30,8 @@ function resetFilters(mode){
 renderAll();
 }
 
+function closeModal(){state.open=null;state.openTech=null;renderModal();}
+
 function renderAll(){renderChrome();renderRegions();renderCats();renderGrid();renderKinds();renderTech();}
 
 /* смена языка с ленивой подгрузкой перевода */
@@ -67,6 +69,7 @@ on("flearn","change",e=>{state.fLearn=e.target.value;renderGrid();});
 on("fvac","change",e=>{state.fVac=e.target.value;renderGrid();});
 /* период вакансий (этот месяц / 3 месяца / весь срез): общий для обоих режимов и карточки */
 function onPeriod(e){state.period=e.target.value;savePeriod();renderChrome();renderGrid();renderTech();if(state.open)renderModal();}
+on("marketChart","click",e=>{const b=e.target.closest("[data-mk]");if(!b)return;state.mkMode=b.dataset.mk;renderMarketChart();});
 on("fperiod","change",onPeriod);
 on("tperiod","change",onPeriod);
 on("fntech","change",e=>{state.fNTech=e.target.value;renderGrid();});
@@ -102,16 +105,18 @@ on("tmark","click",onMarkBtn);
 
 on("grid","click",e=>{if(onStar(e))return;const b=e.target.closest("[data-id]");if(!b)return;
   state.open=b.dataset.id;state.tab="about";renderModal();});
-on("tgrid","click",e=>{if(onStar(e))return;const b=e.target.closest("[data-id]");if(!b)return;
-  state.open=b.dataset.id;state.tab="about";renderModal();});
+on("tgrid","click",e=>{if(onStar(e))return;const b=e.target.closest("[data-id]");
+  if(b){state.open=b.dataset.id;state.tab="about";renderModal();return;}
+  const c=e.target.closest("[data-techcard]"); if(c){state.openTech=c.dataset.techcard;renderModal();}});
 on("modal","click",e=>{
-  if(e.target.closest("#closeBtn")){state.open=null;renderModal();return;}
+  if(e.target.closest("#closeBtn")){closeModal();return;}
+  const rc=e.target.closest("[data-role]"); if(rc){state.openTech=null;state.open=rc.dataset.role;state.tab="dyn";renderModal();return;}
   const tb=e.target.closest("[data-t]"); if(tb){state.tab=tb.dataset.t;renderModal();return;}
   const tc=e.target.closest("[data-tech]");
-  if(tc){state.open=null;renderModal();state.mode="tech";state.kind="all";state.tq=tc.dataset.tech;
+  if(tc){closeModal();state.mode="tech";state.kind="all";state.tq=tc.dataset.tech;
     $("tq").value=tc.dataset.tech;renderChrome();renderKinds();renderTech();window.scrollTo(0,0);}});
-on("ov","click",e=>{if(e.target.id==="ov"){state.open=null;renderModal();}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&state.open){state.open=null;renderModal();}});
+on("ov","click",e=>{if(e.target.id==="ov")closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(state.open||state.openTech))closeModal();});
 
 /* карточка фактов: свёрнута или развёрнута — запоминаем */
 (()=>{const f=$("facts");if(!f)return;

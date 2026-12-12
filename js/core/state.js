@@ -28,6 +28,8 @@
    fav     — избранное «оставить» (жёлтая звёздочка), те же ключи, localStorage
    onlyFav — показывать только избранное, всё остальное убрать
    plMode  — в регионе «Варшава» общепольские цифры на карточках: "dim" (приглушить) / "hide" (убрать)
+   fcMode  — прогноз на графиках: base — по текущим данным, ai — с перспективой ИИ (AIFC); localStorage
+   mkMode  — график рынка: lv — стопка по уровням, cat — по группам направлений
    open    — id открытой карточки направления (или null)
    tab     — активная вкладка в модальном окне
 
@@ -57,7 +59,10 @@ let state = {
   tVAvg: "all",
   tNRoles: "all",
   tEntry: "all",
+  mkMode: "lv",
+  fcMode: (() => { try { return localStorage.getItem("jobia.fcMode") === "ai" ? "ai" : "base"; } catch (e) { return "base"; } })(),
   open: null,
+  openTech: null,
   tab: "about",
 };
 
@@ -97,6 +102,7 @@ const starHtml = key =>
   `<span class="star fav ${isFav(key) ? "on" : ""}" data-fav="${esc(key)}" role="button" title="${esc(t("favTip"))}">${isFav(key) ? "★" : "☆"}</span>` +
   `<span class="star ${isMarked(key) ? "on" : ""}" data-star="${esc(key)}" role="button" title="${esc(t("markTip"))}">${isMarked(key) ? "★" : "☆"}</span>`;
 
+const saveFcMode = () => { try { localStorage.setItem("jobia.fcMode", state.fcMode); } catch (e) {} };
 const savePeriod = () => { try { localStorage.setItem("jobia.period", state.period); } catch (e) {} };
 
 /* ---------- регион «Варшава»: что делать с цифрами по всей Польше ---------- */

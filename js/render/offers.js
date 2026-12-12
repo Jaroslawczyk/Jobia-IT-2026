@@ -126,6 +126,15 @@ function resetOffers() {
   renderOffers();
 }
 
+/* из графика: клик по столбцу месяца → список за этот месяц (для направления или для всех) */
+function openOffersMonth(roleId, ym) {
+  const asOf = VAC.asOf, [y, m] = ym.split("-").map(Number), last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+  Object.assign(state, { mode: "offers", oRole: roleId, oQ: "", oCity: "all", oLevel: "all", oSort: "new", oShown: 100 });
+  state.oFrom = ym + "-01"; state.oTo = last < asOf ? last : asOf;
+  renderChrome();
+  window.scrollTo(0, 0);
+}
+
 /* из карточки направления / плашки «PL N вакансий»: открыть список этого направления;
    период берём тот же, что выбран фильтром «Вакансии за» */
 function openOffers(roleId) {

@@ -156,7 +156,7 @@ function dynTab(r){
 }
 function mountDyn(r){
   const el=$("roleChart"); if(!el) return;
-  mountChart(el,m=>HM.series(histEntRole(r),m),{note:m=>t("dyn_note_role")+(m!=="base"?" "+t("dyn_note_"+m):""),label:tr(r,"name"),aiPanel:m=>aiPanelRole(r,m)});
+  mountChart(el,m=>HM.series(histEntRole(r),m),{note:m=>t("dyn_note_role")+(m!=="base"?" "+t("dyn_note_"+m):""),label:tr(r,"name"),aiPanel:m=>aiPanelRole(r,m),onMonth:ym=>{closeModal();openOffersMonth(r.id,ym);}});
 }
 
 function tabBody(r){

@@ -30,7 +30,7 @@ function mountChart(el, build, opts) {
     ["5y", "ch_5y", [now - 59, now]], ["hist", "ch_hist", [0, now]], ["fc", "ch_fc_r", [now - 11, last]], ["all", "ch_all", [0, last]]];
   const W0 = () => Math.max(300, Math.min(el.clientWidth || 760, 1100));
   const ml = 50, mr = 58, mt = 14, mb = 26, H = 300, NH = 54;
-  const KIND = { src: "ch_src", est: "ch_est", fc: "ch_fc" };
+  const KIND = { src: "ch_src", est: "ch_est", fc: "ch_fc", fact: "ch_fact" };
   const mlabel = (i, withYear) => {
     const [y, m] = S.months[i].split("-");
     const mm = new Date(Date.UTC(+y, +m - 1, 15)).toLocaleDateString(state.lang === "ru" ? "ru-RU" : state.lang, { month: "short", timeZone: "UTC" }).replace(".", "");
@@ -79,7 +79,7 @@ function mountChart(el, build, opts) {
     if (st.vac) {
       const bw = Math.max(1, step * 0.78);
       for (let i = a; i <= b; i++) {
-        let acc = 0; const kd = S.kinds[i], op = kd === "src" ? 1 : kd === "est" ? 0.6 : 0.32;
+        let acc = 0; const kd = S.kinds[i], op = kd === "src" || kd === "fact" ? 1 : kd === "est" ? 0.6 : 0.32;
         stacks.forEach((s, j) => { if (!st.sk[j]) return;
           const v = s.data[i], y1 = Yv(acc + v), y0 = Yv(acc); acc += v;
           g += `<rect x="${X(i) - bw / 2}" y="${y1}" width="${bw}" height="${Math.max(0, y0 - y1)}" fill="${s.color}" opacity="${op}"${kd === "fc" ? ` stroke="${s.color}" stroke-dasharray="2 2"` : ""}/>`; });
@@ -155,7 +155,9 @@ function mountChart(el, build, opts) {
     const tot = stackTop(i), [lo, hi] = fcRatio(i);
     box.innerHTML = `<b>${mlabel(i, true)}</b> <em class="ch-tag ch-tag-${kd}">${t(KIND[kd])}</em>` +
       (vrows ? `<table>${vrows}</table><div class="ch-tip-s">${t("ch_total")}: <b>${fmt(tot)}</b>${kd === "fc" ? ` · ${t("ch_corr")}: ${fmt(tot * lo)}–${fmt(tot * hi)}` : ""}</div>` : "") +
-      (prow ? `<table class="ch-tip-pay">${prow}</table>` : "");
+      (prow ? `<table class="ch-tip-pay">${prow}</table>` : "") +
+      (S.real && S.real[i] != null && kd !== "fact" ? `<div class="ch-tip-s ch-tip-real">${t("ch_real")}: <b>${fmt(S.real[i])}</b>${opts.onMonth ? " · " + t("ch_click") : ""}</div>` : "") +
+      (kd === "fact" && opts.onMonth ? `<div class="ch-tip-s ch-tip-real">${t("ch_click")}</div>` : "");
     box.hidden = false;
     const mr_ = main.getBoundingClientRect(), bw = box.offsetWidth;
     let left = clientX - mr_.left + 14; if (left + bw > mr_.width) left = clientX - mr_.left - bw - 14;
@@ -178,6 +180,7 @@ function mountChart(el, build, opts) {
   el.addEventListener("pointermove", e => {
     if (drag) {
       const dx = localX(drag.svg, e.clientX) - drag.x0, pw = +drag.svg.dataset.pw;
+      if (Math.abs(dx) > 4) drag.moved = true;
       if (drag.type === "pan") { const di = -dx / (pw / (drag.b0 - drag.a0 + 1)); setWin(drag.a0 + di, drag.b0 + di); }
       else { const di = dx / (pw / N);
         if (drag.type === "move") setWin(drag.a0 + di, drag.b0 + di);
@@ -198,7 +201,14 @@ function mountChart(el, build, opts) {
     else if (svg) { drag = { type: "pan", x0: localX(svg, e.clientX), a0: st.a, b0: st.b, svg }; const box = el.querySelector(".ch-tip"); if (box) box.hidden = true; }
     if (drag) e.preventDefault();
   });
-  const endDrag = () => { drag = null; };
+  /* клик по столбцу (без перетаскивания) в месяце, для которого есть реальные вакансии, открывает список за этот месяц */
+  const endDrag = e => {
+    const d = drag; drag = null;
+    if (d && d.type === "pan" && !d.moved && opts.onMonth && e && e.type === "pointerup") {
+      const svg = el.querySelector(".ch-svg");
+      if (svg) { const i = idxAt(svg, e.clientX); if (S.real && S.real[i] != null) opts.onMonth(S.months[i]); }
+    }
+  };
   el.addEventListener("pointerup", endDrag); el.addEventListener("pointercancel", endDrag);
   el.addEventListener("wheel", e => {
     const svg = e.target.closest(".ch-svg"); if (!svg) return; e.preventDefault();
@@ -214,26 +224,27 @@ function mountChart(el, build, opts) {
    Регион «Варшава» берёт варшавские вакансии и вилки с коэффициентом WAW_K; остальное — вся Польша. */
 const histReg = () => (state.region === "waw" ? "waw" : "pl");
 const histPay = (vals, kk) => vals.map((v, i) => (v ? (histReg() === "waw" ? Math.round(v * WAW_K[kk[i]][0] / 10) * 10 : v) : null));
+const histRegIdx = () => (histReg() === "waw" ? 1 : 0);
 function histEntMarket() {
   const lv = VAC.levels && VAC.levels.total;
   /* рынок в целом: ставка ИИ-сценария — средневзвешенная по направлениям (веса — вакансии) */
   const mix = ROLES.map(r => { const v = VAC.roles[r.id]; return [v ? v[histReg()].reduce((s, x) => s + x, 0) : 0, roleAiRate(r)]; });
-  return { aiMix: mix, n6: VAC.total[histReg()].reduce((s, x) => s + x, 0), payNow: histReg() === "waw" ? HIST.pay[HIST.pay.length - 1].v.map((v, i) => Math.round(v * WAW_K[["jun", "mid", "sen"][i]][0] / 10) * 10) : null, lvl: lv, trend: false };
+  return { aiMix: mix, n30: VAC.last30.total[histRegIdx()], real: VAC.total[histReg()], payNow: histReg() === "waw" ? HIST.pay[HIST.pay.length - 1].v.map((v, i) => Math.round(v * WAW_K[["jun", "mid", "sen"][i]][0] / 10) * 10) : null, lvl: lv, trend: false };
 }
 const roleAiRate = r => (AIFC.roles[r.id] ? AIFC.roles[r.id].r : (3 - (r.ai ? r.ai.lvl : 3)) * 3);
 function histEntRole(r) {
-  const v = VAC.roles[r.id], n6 = v ? v[histReg()].reduce((s, x) => s + x, 0) : 0;
-  return { n6, id: r.id, aiRate: roleAiRate(r), lvl: VAC.levels && VAC.levels.roles[r.id],
+  const v = VAC.roles[r.id], l30 = VAC.last30.roles[r.id];
+  return { n30: l30 ? l30[histRegIdx()] : 0, real: v ? v[histReg()] : null, id: r.id, aiRate: roleAiRate(r), lvl: VAC.levels && VAC.levels.roles[r.id],
     payNow: histPay(["jun", "mid", "sen"].map(k => (r.pl[k] && r.pl[k][0]) || null), ["jun", "mid", "sen"]) };
 }
 function histEntTech(x) {
-  const v = VAC.techs && VAC.techs[x.n], n6 = v ? v[histReg()].reduce((s, a) => s + a, 0) : 0;
+  const v = VAC.techs && VAC.techs[x.n], l30 = VAC.last30.techs[x.n];
   const rs = x.r.map(id => ROLES.find(y => y.id === id)).filter(Boolean);
   /* ставка технологии: своя из AIFC.techs, иначе среднее по направлениям, куда она ведёт, с понижающим коэффициентом */
   const aiRate = AIFC.techs[x.n] ? AIFC.techs[x.n].r : (rs.length ? rs.reduce((s, r) => s + roleAiRate(r), 0) / rs.length * 0.5 : 0);
   const pay = ["jun", "mid", "sen"].map(k => { const vals = rs.map(r => r.pl[k] && r.pl[k][0]).filter(Boolean); return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null; });
   const lv = [0, 0, 0]; rs.forEach(r => { const l = VAC.levels && VAC.levels.roles[r.id]; if (l) for (let k = 0; k < 3; k++) lv[k] += l[k]; });
-  return { n6, aiRate, payNow: histPay(pay, ["jun", "mid", "sen"]), lvl: lv[0] + lv[1] + lv[2] ? lv : null, trend: false };
+  return { n30: l30 ? l30[histRegIdx()] : 0, real: v ? v[histReg()] : null, aiRate, payNow: histPay(pay, ["jun", "mid", "sen"]), lvl: lv[0] + lv[1] + lv[2] ? lv : null, trend: false };
 }
 
 /* ---------- панель «сценарий ИИ» под графиком (умеренный / сильный) ---------- */

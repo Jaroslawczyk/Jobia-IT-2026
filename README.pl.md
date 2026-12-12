@@ -77,8 +77,7 @@ i oznacza każdy miesiąc jako *opublikowane / szacunek / prognoza*.
 roku, dlatego każdy punkt jest oznaczony w `js/data/history.js`: `src` — opublikowana liczba
 (roczne sumy justjoin.it 2021–2025, mediany widełek z 2023 i 2025, udziały poziomów), `est` —
 szacunek autora, `fc` — prognoza. Dla roli kształt krzywej wynika z rynku, a udział roli jest
-stały (poza AI/ML, frontendem i PM, gdzie opublikowano zmianę); skala pochodzi z naszych
-danych (suma ostatnich 6 miesięcy = liczba na karcie).
+stały (poza AI/ML, frontendem i PM, gdzie opublikowano zmianę); skala jest powiązana z naszymi danymi (w bieżącym miesiącu krzywa daje tyle ofert, ile opublikowano w ostatnich 30 dniach; grudzień to fakt na 12.12 i zgadza się z listą ofert). W podpowiedzi „na liście ofert za miesiąc” to, co jest jeszcze aktywne dla tego miesiąca (starsze ogłoszenia zniknęły); kliknięcie słupka otwiera listę za ten miesiąc.
 
 **Prognoza ma trzy tryby.** „Wg obecnych danych” (trzy scenariusze wzrostu, bez korekty o AI);
 „umiarkowane AI” (wariant łagodny: asystenci przyspieszają pracę i przejmują część rutyny,

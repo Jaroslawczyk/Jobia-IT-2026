@@ -28,7 +28,8 @@
    fav     — избранное «оставить» (жёлтая звёздочка), те же ключи, localStorage
    onlyFav — показывать только избранное, всё остальное убрать
    plMode  — в регионе «Варшава» общепольские цифры на карточках: "dim" (приглушить) / "hide" (убрать)
-   fcMode  — прогноз на графиках: base — по текущим данным, ai — с перспективой ИИ (AIFC); localStorage
+   fcMode  — прогноз на графиках: base — по текущим данным, soft — умеренный ИИ, hard — сильный ИИ
+             (пессимистичный для вакансий; AIFC.modes); localStorage
    mkMode  — график рынка: lv — стопка по уровням, cat — по группам направлений
    open    — id открытой карточки направления (или null)
    tab     — активная вкладка в модальном окне
@@ -60,7 +61,7 @@ let state = {
   tNRoles: "all",
   tEntry: "all",
   mkMode: "lv",
-  fcMode: (() => { try { return localStorage.getItem("jobia.fcMode") === "ai" ? "ai" : "base"; } catch (e) { return "base"; } })(),
+  fcMode: (() => { try { const m = localStorage.getItem("jobia.fcMode"); return m === "hard" ? "hard" : m === "soft" || m === "ai" ? "soft" : "base"; } catch (e) { return "base"; } })(),
   open: null,
   openTech: null,
   tab: "about",

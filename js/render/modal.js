@@ -18,7 +18,7 @@ function renderTechModal(x){
       <div class="grp"><b style="color:${C.amber}">${t("h_where")}</b><span></span></div>
       <div class="techs">${lead.map(r=>`<button class="rolechip" data-role="${esc(r.id)}">${esc(tr(r,"name"))}</button>`).join("")}</div></div>`;
   $("ov").classList.add("on"); document.body.style.overflow="hidden";
-  mountChart($("techChart"),m=>HM.series(histEntTech(x),m),{note:m=>t("dyn_note_tech")+(m==="ai"?" "+t("dyn_note_ai"):""),label:x.n,aiPanel:()=>aiPanelTech(x)});
+  mountChart($("techChart"),m=>HM.series(histEntTech(x),m),{note:m=>t("dyn_note_tech")+(m!=="base"?" "+t("dyn_note_"+m):""),label:x.n,aiPanel:m=>aiPanelTech(x,m)});
 }
 
 function renderModal(){

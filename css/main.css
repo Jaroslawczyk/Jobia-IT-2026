@@ -16,44 +16,44 @@
    ============================================================= */
 
 /* 1. THEME ---------------------------------------------------- */
-@import "theme/_colors.css";
+@import "theme/_colors.css?v=20261212b";
 
 /* 2. BASE ---------------------------------------------------- */
-@import "base/_reset.css";
-@import "base/_page.css";
-@import "base/_typography.css";
-@import "base/_forms.css";
-@import "base/_tables.css";
+@import "base/_reset.css?v=20261212b";
+@import "base/_page.css?v=20261212b";
+@import "base/_typography.css?v=20261212b";
+@import "base/_forms.css?v=20261212b";
+@import "base/_tables.css?v=20261212b";
 
 /* 3. LAYOUT ------------------------------------------------- */
-@import "layout/_wrap.css";
-@import "layout/_grid.css";
+@import "layout/_wrap.css?v=20261212b";
+@import "layout/_grid.css?v=20261212b";
 
 /* 4. MODULES ---------------------------------------------------- */
-@import "modules/_intro.css";
-@import "modules/_mode-switch.css";
-@import "modules/_region-picker.css";
-@import "modules/_card.css";
-@import "modules/_facts.css";
-@import "modules/_chips.css";
-@import "modules/_toolbar.css";
-@import "modules/_role-card.css";
-@import "modules/_metrics.css";
-@import "modules/_chart.css";
-@import "modules/_sources.css";
-@import "modules/_modal.css";
-@import "modules/_notes.css";
-@import "modules/_skill.css";
-@import "modules/_pros-cons.css";
-@import "modules/_regbox.css";
-@import "modules/_track.css";
-@import "modules/_mark.css?v=20261212";
-@import "modules/_filters.css?v=20261212";
-@import "modules/_switchbar.css?v=20261212";
+@import "modules/_intro.css?v=20261212b";
+@import "modules/_mode-switch.css?v=20261212b";
+@import "modules/_region-picker.css?v=20261212b";
+@import "modules/_card.css?v=20261212b";
+@import "modules/_facts.css?v=20261212b";
+@import "modules/_chips.css?v=20261212b";
+@import "modules/_toolbar.css?v=20261212b";
+@import "modules/_role-card.css?v=20261212b";
+@import "modules/_metrics.css?v=20261212b";
+@import "modules/_chart.css?v=20261212b";
+@import "modules/_sources.css?v=20261212b";
+@import "modules/_modal.css?v=20261212b";
+@import "modules/_notes.css?v=20261212b";
+@import "modules/_skill.css?v=20261212b";
+@import "modules/_pros-cons.css?v=20261212b";
+@import "modules/_regbox.css?v=20261212b";
+@import "modules/_track.css?v=20261212b";
+@import "modules/_mark.css?v=20261212b";
+@import "modules/_filters.css?v=20261212b";
+@import "modules/_switchbar.css?v=20261212b";
 
 /* 5. STATE ---------------------------------------------------- */
-@import "state/_is-active.css";
-@import "state/_rtl.css";
+@import "state/_is-active.css?v=20261212b";
+@import "state/_rtl.css?v=20261212b";
 
 /* 6. RESPONSIVE (в конце — переопределяет всё выше) ------------ */
-@import "layout/_responsive.css";
+@import "layout/_responsive.css?v=20261212b";

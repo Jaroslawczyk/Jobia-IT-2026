@@ -156,7 +156,7 @@ function dynTab(r){
 }
 function mountDyn(r){
   const el=$("roleChart"); if(!el) return;
-  mountChart(el,m=>HM.series(histEntRole(r),m),{note:m=>t("dyn_note_role")+(m==="ai"?" "+t("dyn_note_ai"):""),label:tr(r,"name"),aiPanel:()=>aiPanelRole(r)});
+  mountChart(el,m=>HM.series(histEntRole(r),m),{note:m=>t("dyn_note_role")+(m!=="base"?" "+t("dyn_note_"+m):""),label:tr(r,"name"),aiPanel:m=>aiPanelRole(r,m)});
 }
 
 function tabBody(r){

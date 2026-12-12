@@ -11,7 +11,7 @@
    HM.levels(i)       — [junior, mid, senior] в долях (сумма 1) на месяц i
    HM.pay(k, i, scen) — медиана вилки уровня k (0/1/2), zł
    HM.series(ent, mode) — готовые ряды по «сущности» (рынок, направление, технология);
-                        mode: "base" — по текущим данным, "ai" — с перспективой ИИ (AIFC)
+                        mode: "base" — по текущим данным, "soft" / "hard" — умеренный / сильный ИИ (AIFC.modes)
    ============================================================= */
 
 const HM = (() => {
@@ -78,7 +78,7 @@ const HM = (() => {
     let v;
     if (i <= lvAnch[0][0]) v = lvAnch[0][1];
     else if (i >= nowIdx) {
-      const yrs = (i - nowIdx) / 12, d = mode === "ai" ? AIFC.levelsFc : HIST.levelsFc;
+      const yrs = (i - nowIdx) / 12, d = AIFC.modes[mode] ? AIFC.modes[mode].levelsFc : HIST.levelsFc;
       v = lvNow.map((x, k) => Math.max(0.01, x + d[k] / 100 * yrs));
     } else {
       let j = 0; while (i > lvAnch[j + 1][0]) j++;
@@ -94,7 +94,7 @@ const HM = (() => {
     const a = payAnch, last = a[a.length - 1];
     if (i <= a[0][0]) return a[0][1][k];
     if (i >= last[0]) {
-      const adj = [0.6, 1, 1.3][scen == null ? 1 : scen], g = (mode === "ai" ? AIFC.payFc : HIST.payFc)[k];
+      const adj = [0.6, 1, 1.3][scen == null ? 1 : scen], g = (AIFC.modes[mode] ? AIFC.modes[mode].payFc : HIST.payFc)[k];
       return last[1][k] * Math.pow(1 + g * adj / 100, (i - last[0]) / 12);
     }
     let j = 0; while (i > a[j + 1][0]) j++;
@@ -119,41 +119,42 @@ const HM = (() => {
     return pts[j][1] + (pts[j + 1][1] - pts[j][1]) * (i - pts[j][0]) / (pts[j + 1][0] - pts[j][0]);
   }
 
-  /* ряды для графика.
-     ent = { n6: вакансий за последние 6 мес. (наши данные), id?, lvl?: [j,m,s] — измеренные уровни,
-             payNow?: [j,m,s] — зарплаты направления в 2026 (UoP), ai?: риск ИИ 1–5, trend?: false }
-     Возвращает ряды по месяцам: bars[k] (k = 0/1/2: junior, mid, senior), total, lo/hi (коридор сценариев),
-     pay[k], payLo/payHi, kinds. Столбцы = новые вакансии в месяц в масштабе наших данных:
-     сумма последних 6 фактических месяцев = ent.n6. */
-  /* множитель роста от ИИ-сценария: ставка r (% в год) накапливается по месяцам после «сегодня»,
-     эффект нарастает по годам (AIFC.ramp); dr — сдвиг ставки для границ коридора */
-  function aiFactor(r, i, dr) {
-    if (i <= nowIdx) return 1;
+  /* ставка режима ИИ для исходной ставки r: положительные и отрицательные масштабируются по-разному
+     (в пессимистичном режиме ещё и общий сдвиг вниз) */
+  const modeRate = (r, mode) => { const m = AIFC.modes[mode]; return m ? (r >= 0 ? r * m.pos : r * m.neg) + m.shift : 0; };
+
+  /* множитель роста от ИИ-сценария: ставка (% в год) накапливается по месяцам после «сегодня»,
+     эффект нарастает по годам (ramp режима); dr — сдвиг ставки для границ коридора */
+  function aiFactor(r, i, dr, mode) {
+    const m = AIFC.modes[mode];
+    if (i <= nowIdx || !m) return 1;
+    const rate = modeRate(r, mode);
     let f = 1;
     for (let j = nowIdx + 1; j <= i; j++) {
-      const y = +months[j].slice(0, 4), ramp = AIFC.ramp[y] == null ? 1.5 : AIFC.ramp[y];
-      f *= Math.pow(1 + ((r + (dr || 0)) * ramp) / 100, 1 / 12);
+      const y = +months[j].slice(0, 4), ramp = m.ramp[y] == null ? 1.5 : m.ramp[y];
+      f *= Math.pow(Math.max(0.01, 1 + ((rate + (dr || 0)) * ramp) / 100), 1 / 12);
     }
     return f;
   }
+
 
   /* ряды для графика.
      ent  = { n6: вакансий за последние 6 мес. (наши данные), id?, lvl?: [j,m,s] — измеренные уровни,
               payNow?: [j,m,s] — зарплаты направления в 2026 (UoP), aiRate?: ставка ИИ-сценария, % в год,
               aiMix?: [[вес, ставка], …] — для рынка в целом, trend?: false }
-     mode = "base" (по текущим данным) | "ai" (с перспективой ИИ)
+     mode = "base" (по текущим данным) | "soft" (умеренный ИИ) | "hard" (сильный ИИ, пессимистичный)
      Столбцы = новые вакансии в месяц в масштабе наших данных: сумма последних 6 фактических
      месяцев = ent.n6. */
   function series(ent, mode) {
-    mode = mode === "ai" ? "ai" : "base";
+    mode = AIFC.modes[mode] ? mode : mode === "ai" ? "soft" : "base";
     const scale = ent.n6 / ref6;
     const trend = i => (ent.id && ent.trend !== false ? trendAt(ent.id, i) / trendAt(ent.id, nowIdx) : 1);
     const ai = (i, dr) => {
-      if (mode !== "ai") return 1;
-      if (ent.aiMix) { let w = 0, f = 0; for (const [wt, r] of ent.aiMix) { w += wt; f += wt * aiFactor(r, i, dr); } return w ? f / w : 1; }
-      return aiFactor(ent.aiRate || 0, i, dr);
+      if (mode === "base") return 1;
+      if (ent.aiMix) { let w = 0, f = 0; for (const [wt, r] of ent.aiMix) { w += wt; f += wt * aiFactor(r, i, dr, mode); } return w ? f / w : 1; }
+      return aiFactor(ent.aiRate || 0, i, dr, mode);
     };
-    const bandDr = mode === "ai" ? AIFC.band : 0;
+    const bandDr = AIFC.modes[mode] ? AIFC.modes[mode].band : 0;
     const mk = (scen, dr) => months.map((_, i) => _flow[scen][i] * scale * trend(i) * ai(i, dr));
     const base = mk(1, 0), lo = mk(0, -bandDr), hi = mk(2, bandDr);
     const adjL = ent.lvl ? (() => { const s = ent.lvl[0] + ent.lvl[1] + ent.lvl[2]; return s ? ent.lvl.map((x, k) => (x / s) / lvNow[k]) : [1, 1, 1]; })() : [1, 1, 1];
@@ -191,5 +192,5 @@ const HM = (() => {
     return Object.assign({}, m, { total: tot, lo, hi, stacks: groups });
   }
 
-  return { months, nowIdx, idx, series, seriesCats, levels, pay, kinds, flow: s => _flow[s], ref6, mid };
+  return { months, nowIdx, idx, series, seriesCats, modeRate, levels, pay, kinds, flow: s => _flow[s], ref6, mid };
 })();

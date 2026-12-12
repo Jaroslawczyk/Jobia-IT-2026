@@ -3,7 +3,8 @@
    -------------------------------------------------------------
    Берёт опубликованные точки и оценки из js/data/history.js и достраивает
    помесячные ряды для графиков. Ничего не «выдумывает» сверх HIST:
-   между точками — интерполяция, после 2026-12 — сценарии из HIST.flowFc / payFc.
+   до 2025-12 — опубликованные данные; от 2025-12 до 2026-12 — интерполяция, которая сходится
+   с фактом декабря 2026; после 2026-12 — сценарии из HIST.flowFc / payFc, считаются от факта.
 
    HM.months          — ["2020-01", … "2030-12"]
    HM.nowIdx          — индекс последнего фактического месяца (2026-12)
@@ -20,6 +21,8 @@ const HM = (() => {
     for (let m = 1; m <= 12; m++) months.push(`${y}-${String(m).padStart(2, "0")}`);
   const idx = ym => months.indexOf(ym);
   const nowIdx = idx(HIST.now);
+  /* последний месяц с опубликованными данными (декабрь 2025): от него до nowIdx — интерполяция */
+  const pubIdx = idx(HIST.pub);
   /* позиция середины года (июль) и дата → индекс */
   const mid = y => idx(`${y}-07`);
 
@@ -105,7 +108,7 @@ const HM = (() => {
   const payKind = i => {
     if (i > nowIdx) return "fc";
     const near = HIST.pay.filter(p => p.k === "src").some(p => Math.abs(idx(p.t) - i) <= 9);
-    return near ? "src" : "est";
+    return near && i <= pubIdx ? "src" : "est";
   };
 
   /* множитель доли направления по годам (shareTrend) → по месяцам, линейно */
@@ -162,7 +165,19 @@ const HM = (() => {
     /* реальные числа по месяцам публикации (то, что лежит в списке вакансий) */
     const real = months.map(() => null);
     if (ent.real) VAC.months.forEach((ym, k) => { const i = idx(ym); if (i >= 0) real[i] = ent.real[k]; });
-    if (real[nowIdx] != null) { base[nowIdx] = lo[nowIdx] = hi[nowIdx] = real[nowIdx]; }
+    /* привязка к данным: до декабря 2025 — кривая модели (опубликованные годовые итоги);
+       декабрь 2025 → декабрь 2026 — интерполяция между этими двумя точками (без «горба» над фактом);
+       после декабря 2026 — прогноз растёт от факта декабря 2026, а не от модельной кривой */
+    const A0 = base[pubIdx], A1 = real[nowIdx] > 0 ? real[nowIdx] : base[nowIdx];
+    for (let i = pubIdx + 1; i < nowIdx; i++) {
+      const t = (i - pubIdx) / (nowIdx - pubIdx);
+      base[i] = lo[i] = hi[i] = A0 > 0 && A1 > 0 ? A0 * Math.pow(A1 / A0, t) : A0 + (A1 - A0) * t;
+    }
+    const m0 = [lo[nowIdx], base[nowIdx], hi[nowIdx]];
+    for (let i = nowIdx + 1; i < months.length; i++) {
+      lo[i] = m0[0] ? A1 * lo[i] / m0[0] : 0; base[i] = m0[1] ? A1 * base[i] / m0[1] : 0; hi[i] = m0[2] ? A1 * hi[i] / m0[2] : 0;
+    }
+    base[nowIdx] = lo[nowIdx] = hi[nowIdx] = real[nowIdx] != null ? real[nowIdx] : A1;
     const adjL = ent.lvl ? (() => { const s = ent.lvl[0] + ent.lvl[1] + ent.lvl[2]; return s ? ent.lvl.map((x, k) => (x / s) / lvNow[k]) : [1, 1, 1]; })() : [1, 1, 1];
     const bars = [0, 1, 2].map(() => []);
     months.forEach((_, i) => {

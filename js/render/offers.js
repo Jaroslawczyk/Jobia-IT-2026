@@ -66,8 +66,9 @@ function renderOffers() {
   const ix = prepOffers();
   $("oq").placeholder = t("of_search"); $("oreset").textContent = t("reset"); $("onote").textContent = t("of_src");
   $("osort").innerHTML = optionList(state.oSort, [["new", `${t("t_gsort")}: ${t("of_s_new")}`], ["old", `${t("t_gsort")}: ${t("of_s_old")}`], ["co", `${t("t_gsort")}: ${t("of_s_co")}`]]);
-  $("orole").innerHTML = optionList(state.oRole, [["all", `${t("of_role")}: ${t("allDirs")} (${fmt(OFFERS.rows.length)})`]].concat(
-    OFFERS.roles.map((id, i) => [id, `${offerRoleName(id)} (${fmt(ix.counts[i])})`]).sort((a, b) => a[0] === "other" ? 1 : b[0] === "other" ? -1 : a[1].localeCompare(b[1], state.lang))));
+  const rc = offerRoleCounts();
+  $("orole").innerHTML = optionList(state.oRole, [["all", `${t("of_role")}: ${t("allDirs")} (${fmt(rc.all)})`]].concat(
+    OFFERS.roles.map((id, i) => [id, `${offerRoleName(id)} (${fmt(rc.counts[i])})`]).sort((a, b) => a[0] === "other" ? 1 : b[0] === "other" ? -1 : a[1].localeCompare(b[1], state.lang))));
   $("ocity").innerHTML = optionList(state.oCity, [["all", `${t("of_city")}: ${t("any")}`], ["waw", t("waw")], ["remote", t("of_remote")], ["other", t("of_other_city")]]);
   $("olevel").innerHTML = optionList(state.oLevel, [["all", `${t("of_level")}: ${t("any")}`], ["0", "junior"], ["1", "mid"], ["2", "senior"], ["-1", t("of_nolevel")]]);
   $("ofrom").min = $("oto").min = OFFERS.since; $("ofrom").max = $("oto").max = OFFERS.asOf;
@@ -77,12 +78,13 @@ function renderOffers() {
   renderOfferList();
 }
 
-function renderOfferList() {
-  if (typeof OFFERS === "undefined") return;
-  const ix = prepOffers(), roleIdx = state.oRole === "all" ? -2 : OFFERS.roles.indexOf(state.oRole);
+/* предикат фильтров вакансий (период, уровень, город, поиск); skipRole — не учитывать направление:
+   так считаются числа в списке направлений под уже выставленные остальные фильтры */
+function offerPredicate(skipRole) {
+  const ix = prepOffers(), roleIdx = skipRole || state.oRole === "all" ? -2 : OFFERS.roles.indexOf(state.oRole);
   const a = state.oFrom ? dayOf(state.oFrom) : -1e9, b = state.oTo ? dayOf(state.oTo) : 1e9;
   const q = state.oQ.trim().toLowerCase(), lv = state.oLevel === "all" ? null : +state.oLevel;
-  let rows = OFFERS.rows.filter(r => {
+  return r => {
     if (r[0] < a || r[0] > b) return false;
     if (roleIdx !== -2 && r[1] !== roleIdx) return false;
     if (lv !== null && r[4] !== lv) return false;
@@ -91,7 +93,28 @@ function renderOfferList() {
     if (state.oCity === "other" && (r[5] || ix.remote[r[3]])) return false;
     if (q && !(r[6] + " " + OFFERS.companies[r[2]] + " " + OFFERS.cities[r[3]]).toLowerCase().includes(q)) return false;
     return true;
-  });
+  };
+}
+/* вакансий по каждому направлению (индекс как в OFFERS.roles) и всего — при текущих остальных фильтрах */
+function offerRoleCounts() {
+  const ok = offerPredicate(true), counts = OFFERS.roles.map(() => 0); let all = 0;
+  for (const r of OFFERS.rows) if (ok(r)) { counts[r[1]]++; all++; }
+  return { counts, all };
+}
+/* обновить подписи в списке направлений на месте (не пересобирая select, чтобы открытый список не закрылся) */
+function updateRoleCounts() {
+  const sel = $("orole"); if (!sel) return;
+  const { counts, all } = offerRoleCounts();
+  for (const o of sel.options) {
+    if (o.value === "all") o.textContent = `${t("of_role")}: ${t("allDirs")} (${fmt(all)})`;
+    else { const i = OFFERS.roles.indexOf(o.value); if (i >= 0) o.textContent = `${offerRoleName(o.value)} (${fmt(counts[i])})`; }
+  }
+}
+
+function renderOfferList() {
+  if (typeof OFFERS === "undefined") return;
+  let rows = OFFERS.rows.filter(offerPredicate(false));
+  updateRoleCounts();
   if (state.oSort === "old") rows = rows.slice().sort((x, y) => x[0] - y[0]);
   else if (state.oSort === "co") rows = rows.slice().sort((x, y) => OFFERS.companies[x[2]].localeCompare(OFFERS.companies[y[2]]) || y[0] - x[0]);
   const total = rows.length, shown = rows.slice(0, state.oShown);

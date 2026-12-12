@@ -74,7 +74,7 @@ function cardMoney(r){
 function cardVac(r){
   if(state.region!=="pl"&&state.region!=="waw") return "";
   const p=plCount(r), w=wawCount(r);   // точные числа без дублей за выбранный период
-  return `<span class="vacs">
+  return `<span class="vacs" data-offers="${esc(r.id)}" title="${esc(t("of_open"))}">
     ${plPart(`<span class="vac">PL ${fmt(p)} ${t("vac")}</span>`)}
     <span class="vac vac--waw">${t("waw")} ${fmt(w)}</span></span>`;
 }

@@ -113,6 +113,31 @@
       <div class="grid" id="tgrid"></div>
     </div>
 
+    <!-- ---------- Режим «Вакансии»: полный список без дублей (js/render/offers.js) ---------- -->
+    <div id="offersView" style="display:none">
+      <div class="filters">
+        <div class="frow">
+          <input id="oq">
+          <select id="osort"></select>
+        </div>
+        <div class="chips" id="opresets"></div>
+        <div class="fgrid">
+          <select id="orole"></select>
+          <input id="ofrom" type="date">
+          <input id="oto" type="date">
+          <select id="ocity"></select>
+          <select id="olevel"></select>
+        </div>
+        <div class="fbar">
+          <div class="count" id="ocount"></div>
+          <div class="toggles"><button class="reset" id="oreset"></button></div>
+        </div>
+      </div>
+      <div class="fine of-src" id="onote"></div>
+      <div class="offers" id="olist"></div>
+      <div class="offers-more" id="omore"></div>
+    </div>
+
     <!-- Блок «Источники» (renderChrome) -->
     <div class="card sources" id="sources"></div>
   </div>
@@ -186,6 +211,7 @@
   <script src="js/render/categories.js?v=20261212b"></script>
   <script src="js/render/chart.js?v=20261212b"></script>
   <script src="js/render/role-grid.js?v=20261212b"></script>
+  <script src="js/render/offers.js?v=20261212b"></script>
   <script src="js/render/modal-tabs.js?v=20261212b"></script>
   <script src="js/render/modal.js?v=20261212b"></script>
   <script src="js/render/tech-view.js?v=20261212b"></script>

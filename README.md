@@ -68,11 +68,13 @@ the market and the role’s share is held constant (except AI/ML, frontend and P
 shift has been published); the scale comes from our data (the last six months add up to the
 number on the card).
 
-**The forecast has two modes.** “On current data” (three growth scenarios, no AI
-adjustment) and “with AI outlook” (`AIFC` in `history.js`): for each role and 40+
-technologies a yearly deviation rate in % with a rationale, a shift in level shares (juniors
-shrink the most) and pay growth. The AI mode is the author’s scenario, not a calculation
-from data.
+**The forecast has three modes.** “On current data” (three growth scenarios, no AI
+adjustment); “moderate AI” (the lenient case: assistants speed work up and take part of the
+routine, hiring does not collapse); and “strong AI” (pessimistic for openings in every
+profession: agents and tools advance very fast, hiring shrinks everywhere, juniors almost
+vanish). Both AI modes (`AIFC.modes` in `history.js`) use, for each role and 40+ technologies,
+a yearly deviation rate in % with a rationale, plus a shift in level shares and in pay. They are
+the author’s scenarios, not calculations from data.
 
 The role tab also shows how requirements changed, 2020 → 2027 (`js/data/requirements.js`;
 an editorial overview, the 2027+ stage is a forecast).

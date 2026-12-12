@@ -66,10 +66,13 @@ szacunek autora, `fc` — prognoza. Dla roli kształt krzywej wynika z rynku, a 
 stały (poza AI/ML, frontendem i PM, gdzie opublikowano zmianę); skala pochodzi z naszych
 danych (suma ostatnich 6 miesięcy = liczba na karcie).
 
-**Prognoza ma dwa tryby.** „Wg obecnych danych” (trzy scenariusze wzrostu, bez korekty o AI)
-oraz „z perspektywą AI” (`AIFC` w `history.js`): dla każdej roli i ponad 40 technologii roczna
-stawka odchylenia w % z uzasadnieniem, przesunięcie udziałów poziomów (juniorzy kurczą się
-najbardziej) i wzrost widełek. Tryb AI to scenariusz autora, a nie wyliczenie z danych.
+**Prognoza ma trzy tryby.** „Wg obecnych danych” (trzy scenariusze wzrostu, bez korekty o AI);
+„umiarkowane AI” (wariant łagodny: asystenci przyspieszają pracę i przejmują część rutyny,
+rekrutacja się nie załamuje) oraz „silne AI” (pesymistyczny dla ofert we wszystkich zawodach:
+agenci i narzędzia rozwijają się bardzo szybko, rekrutacja kurczy się wszędzie, juniorzy
+prawie znikają). Oba tryby AI (`AIFC.modes` w `history.js`) używają dla każdej roli i ponad 40
+technologii rocznej stawki odchylenia w % z uzasadnieniem oraz przesunięcia udziałów poziomów
+i widełek. To scenariusze autora, a nie wyliczenia z danych.
 
 Zakładka roli pokazuje też, jak zmieniały się wymagania w latach 2020 → 2027
 (`js/data/requirements.js`; to przegląd autorski, etap 2027+ to prognoza).

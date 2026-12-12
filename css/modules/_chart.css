@@ -203,13 +203,11 @@
   color: var(--dim);
 }
 
-.ch-pre.ai.on
-{
-  background: var(--mag);
-  border-color: var(--mag);
-}
+.ch-pre.fm-soft.on { background: var(--amber); border-color: var(--amber); }
+.ch-pre.fm-hard.on { background: var(--mag); border-color: var(--mag); }
 
-.ch-fcz.ai { fill: var(--mag); opacity: .06; }
+.ch-fcz.soft { fill: var(--amber); opacity: .06; }
+.ch-fcz.hard { fill: var(--mag); opacity: .08; }
 
 .ch-ai
 {
@@ -223,12 +221,20 @@
   line-height: 1.55;
 }
 
+.ch-ai.soft { border-color: #FFC65C55; background: #FFC65C0D; }
+.ch-ai.soft h5 { color: var(--amber); }
 .ch-ai h5 { margin: 0; color: var(--mag); font-size: 14px; }
 .ch-ai p { margin: 0; font-size: 13px; }
-.ch-ai ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+/* не зависим от правил блока фактов (.facts ul / li): панель живёт внутри него */
+.ch-ai ul,
+.facts .ch-ai ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.ch-ai li,
+.facts .ch-ai li { display: block; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .ch-ai li b { font-weight: 600; }
 .ch-ai li small { display: block; color: var(--dim); font-size: 12px; }
 .ch-ai .up { color: var(--lime); }
 .ch-ai .down { color: var(--red); }
 .ai-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.ai-cols > div { min-width: 0; }
 .ai-cols h6 { margin: 0 0 6px; font-size: 12.5px; }
+.ai-cols h6.mid { color: var(--amber); }

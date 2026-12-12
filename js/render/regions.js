@@ -22,5 +22,5 @@ function renderMarketChart(){
     <span class="seg">${[["lv","mk_lv"],["cat","mk_cat"]].map(([v,k])=>`<button class="${state.mkMode===v?"on":""}" data-mk="${v}">${t(k)}</button>`).join("")}</span></div>
     <div id="marketChartBody"></div>`;
   const build=m=>state.mkMode==="cat"?HM.seriesCats(m):HM.series(histEntMarket(),m);
-  mountChart($("marketChartBody"),build,{note:m=>t("dyn_note_mk")+(m==="ai"?" "+t("dyn_note_ai"):""),label:t("mk_title"),aiPanel:aiPanelMarket});
+  mountChart($("marketChartBody"),build,{note:m=>t("dyn_note_mk")+(m!=="base"?" "+t("dyn_note_"+m):""),label:t("mk_title"),aiPanel:aiPanelMarket});
 }

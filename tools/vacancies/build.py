@@ -49,6 +49,30 @@ def cities(s):
     parts = [fold(p).strip() for p in re.split(r"[,/;|]", s or "") if p.strip()]
     return tuple(sorted({CITY_ALIAS.get(p, p) for p in parts})) or ("?",)
 
+
+# технологии атласа (TECHS) → шаблон по навыкам и названию вакансии
+TECH_RX = {k: re.compile(v, re.I) for k, v in {
+  "JavaScript": r"\bjavascript\b|\bjs\b", "TypeScript": r"typescript", "Java": r"(?<![a-z])java(?!script)\b", "C# / .NET": r"\.net\b|\bc#|asp\.net",
+  "Python": r"python", "Go": r"\bgolang\b|(?<![a-z])go(?![a-z])", "Rust": r"\brust\b", "C": r"(?<![a-z+#])c(?![a-z+#.])", "C++": r"c\+\+",
+  "PHP": r"\bphp\b", "Kotlin": r"kotlin", "Swift": r"\bswift\b", "Dart / Flutter": r"flutter|\bdart\b", "Scala": r"\bscala\b", "Ruby": r"\bruby\b|rails",
+  "SQL": r"\bsql\b|t-sql|pl/sql|mysql|postgres", "Solidity": r"solidity", "React": r"\breact(?!\s*native)|react\.js|reactjs", "Next.js": r"next\.?js",
+  "Angular": r"angular", "Vue": r"\bvue", "Spring Boot": r"spring", "ASP.NET Core": r"asp\.net", "Django / FastAPI": r"django|fastapi|flask",
+  "Node.js": r"node\.?js|nodejs|\bnode\b", "Laravel / Symfony": r"laravel|symfony", "Spark": r"\bspark|pyspark", "Kafka": r"kafka",
+  "Airflow / dbt": r"airflow|\bdbt\b", "Snowflake / Databricks": r"snowflake|databricks", "Power BI": r"power ?bi", "PyTorch": r"pytorch|tensorflow",
+  "LLM и RAG": r"\bllm|\brag\b|langchain|genai|generative", "Docker": r"docker", "Kubernetes": r"kubernetes|\bk8s\b", "Terraform": r"terraform",
+  "AWS": r"\baws\b|amazon web", "Azure": r"azure", "Google Cloud": r"\bgcp\b|google cloud|bigquery", "Linux": r"linux", "PostgreSQL": r"postgres",
+  "Oracle / MS SQL": r"oracle|ms sql|sql server|mssql", "MongoDB / Redis": r"mongo|redis", "Prometheus / Grafana": r"prometheus|grafana",
+  "CI/CD (GitLab, GitHub Actions)": r"ci ?/ ?cd|gitlab|github actions|jenkins", "Git": r"\bgit\b|github|gitlab|bitbucket",
+  "Playwright / Selenium": r"playwright|selenium|cypress", "Appium": r"appium", "k6 / JMeter": r"jmeter|\bk6\b|gatling|locust",
+  "SIEM (Splunk, Sentinel)": r"siem|splunk|sentinel|qradar", "Burp Suite": r"burp|pentest|penetration", "Figma": r"figma", "Jira / Confluence": r"jira|confluence",
+  "BPMN / UML": r"bpmn|\buml\b", "SAP": r"\bsap\b|s/4hana|\babap", "Power Platform": r"power (platform|apps|automate)", "UiPath": r"uipath|\brpa\b",
+  "Unity": r"\bunity\b", "Unreal Engine": r"unreal", "ROS 2": r"\bros ?2?\b", "ПЛК (Siemens TIA)": r"\bplc\b|tia portal|siemens|scada",
+  "FreeRTOS / Zephyr": r"freertos|zephyr|\brtos\b|embedded", "CAN / Modbus / MQTT": r"\bcan\b|modbus|mqtt", "OpenAPI / Swagger": r"swagger|openapi",
+  "Markdown / Docs as code": r"markdown|docs as code|technical writ", "Active Directory / Entra ID": r"active directory|entra|azure ad|\bad\b",
+  "Cisco / сети": r"cisco|ccna|ccnp|\bnetwork", "VMware / Proxmox": r"vmware|proxmox|hyper-v|virtualization", "ISTQB": r"istqb",
+  "Scrum / Agile": r"scrum|agile|kanban", "NIS2 / DORA / GDPR": r"nis2|dora|gdpr|rodo|iso ?27001",
+}.items()}
+
 rows, stats = [], collections.Counter()
 for line in open(src, encoding="utf8"):
     r = json.loads(line)
@@ -73,15 +97,27 @@ ct = collections.Counter((norm_company(r.get("company")), norm_title(r["title"])
 stats["same_company_title_other_city_kept"] = sum(v - 1 for v in ct.values() if v > 1)
 stats["unique"] = len(uniq)
 
-ROLE = collections.defaultdict(lambda: {"pl": [0]*len(months), "waw": [0]*len(months), "fresh": []})
+ROLE = collections.defaultdict(lambda: {"pl": [0]*len(months), "waw": [0]*len(months), "fresh": [], "lvl": [0, 0, 0]})
 TOTAL = {"pl": [0]*len(months), "waw": [0]*len(months)}
+TECH = {k: {"pl": [0]*len(months), "waw": [0]*len(months)} for k in TECH_RX}
+LVL_TOTAL = [0, 0, 0]
+def level_of(r):
+    m = re.search(r"Poziom: ([^.]+)\.", r.get("desc") or "")
+    v = (m.group(1).strip().lower() if m else "")
+    return 0 if v in ("junior", "intern") else 1 if v == "regular" else 2 if v in ("senior", "lead", "expert", "manager") else None
 for r in uniq:
     mi = months.index(r["_d"].strftime("%Y-%m"))
     waw = any(c in ("warszawa",) for c in cities(r.get("city")))
     role = classify(r["title"], r.get("skills"))
     TOTAL["pl"][mi] += 1; TOTAL["waw"][mi] += waw
+    lv = level_of(r)
+    if lv is not None: LVL_TOTAL[lv] += 1
+    hay = (r.get("skills") or "") + " , " + r["title"]
+    for tk, rx in TECH_RX.items():
+        if rx.search(hay): TECH[tk]["pl"][mi] += 1; TECH[tk]["waw"][mi] += waw
     if role == "other": stats["unclassified"] += 1; continue
     o = ROLE[role]; o["pl"][mi] += 1; o["waw"][mi] += waw
+    if lv is not None: o["lvl"][lv] += 1
     o["fresh"].append((r["posted"], r["title"].strip(), (r.get("company") or "").strip(), (r.get("city") or "").strip(), r["url"].rsplit("/", 1)[-1], waw))
 
 for o in ROLE.values():
@@ -91,6 +127,8 @@ for o in ROLE.values():
 js = {
   "asOf": asof.isoformat(), "since": since.isoformat(), "months": months, "source": "JobHunt.pl",
   "stats": dict(stats), "total": TOTAL,
+  "levels": {"total": LVL_TOTAL, "roles": {k: v["lvl"] for k, v in sorted(ROLE.items())}},
+  "techs": TECH,
   "roles": {k: {"pl": v["pl"], "waw": v["waw"], "fresh": v["fresh"]} for k, v in sorted(ROLE.items())},
 }
 with open(out, "w", encoding="utf8") as f:
@@ -100,7 +138,10 @@ with open(out, "w", encoding="utf8") as f:
             "   months  — месяцы публикации (первый неполный: с даты since);\n"
             "   total / roles[id].pl|waw — число уникальных вакансий по месяцам\n"
             "   (вся Польша / Варшава); roles[id].fresh — самые свежие вакансии\n"
-            "   [название, компания, город, дата, slug на jobhunt.pl/oferta/].\n"
+            "   [название, компания, город, дата, slug на jobhunt.pl/oferta/];\n"
+            "   levels — число вакансий по уровням [junior+intern, mid, senior+lead]\n"
+            "   (всего и по направлениям); techs[название] — вакансии с технологией\n"
+            "   в навыках или названии, по месяцам.\n"
             "   ============================================================= */\n")
     f.write("const VAC = " + json.dumps(js, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print(json.dumps(stats, indent=1, ensure_ascii=False))

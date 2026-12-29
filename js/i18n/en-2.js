@@ -5,7 +5,7 @@
   add("data-eng", {
     passive: ["Turns every conversation into \"and how do we measure this\""],
     ult: "Spark + Databricks/Snowflake + governance — the combination companies looked for most in 2025",
-    plYoy: "2025: +8.9% UoP, +9.2% B2B; Data overtook JS by justjoin.it posting count for the first time (10.78%). 2026: Data is one of Warsaw's three growth areas; BigQuery 21,840–27,216 zł (JobHunt)",
+    plYoy: "2025: +8.9% UoP, +9.2% B2B; Data overtook JS by justjoin.it posting count for the first time (10.78%). 2026: Data is one of Warsaw's three growth areas; BigQuery 22,050–26,880 zł (JobHunt)",
     plNote: "By No Fluff Jobs the Data & BI category is 12.4% of all postings, second after backend",
     eu: "Data is the fastest-growing hiring segment in the EU; demand is amplified by regulation and cloud migration.",
     world: "US: average $150,000 (Stack Overflow 2025). BLS projects 34% employment growth for data scientists over 2024–2034 — faster than almost any profession.",
@@ -167,7 +167,7 @@
   add("aiml", {
     passive: ["Counts token costs out loud", "Changes framework once a quarter"],
     ult: "ML + systems engineering: the one who takes a model to stable production, not the one who shows a demo",
-    plYoy: "2025: the category grew more than fourfold; +15% to B2B. 2026: AI/ML postings on justjoin.it more than tripled in Q1; senior 22,300–29,800 zł gross; 12.5% of all IT openings require AI/ML/LLM (JobHunt)",
+    plYoy: "2025: the category grew more than fourfold; +15% to B2B. 2026: AI/ML postings on justjoin.it more than tripled in Q1; senior 22,300–29,800 zł gross; 14.9% of all IT openings require AI/ML/LLM (JobHunt)",
     plNote: "The maximum advertised rate is 99,490 zł on B2B, an industry record",
     eu: "Poland is among the countries with the most AI specialists; foreign AI projects raise competition for people and rates.",
     world: "US: average $189,500 (Stack Overflow 2025). By industry reviews the average AI engineer compensation in 2025 exceeded $200,000.",
@@ -273,7 +273,7 @@
   add("devops", {
     passive: ["\"Works on my machine\" is a personal insult", "Automates a 3-hour task in 3 days"],
     ult: "Kubernetes + Terraform + cloud + understanding infrastructure cost",
-    plYoy: "2025: +6.7% UoP, +4.0% B2B. 2026: mid 19–24k, senior 24–31k zł, B2B median 28,425 zł (JobHunt); No Fluff Jobs — 7.8% of postings",
+    plYoy: "2025: +6.7% UoP, +4.0% B2B. 2026: mid 20–24k, senior 24–30k zł, B2B median range 23,520–27,720 zł (JobHunt); No Fluff Jobs — 7.8% of postings",
     plNote: "No Fluff Jobs: 7.8% of all postings, the upper B2B median — 28,560 zł",
     eu: "Cloud and DevOps are consistently among Europe's best-paid roles; a lot of remote contracts covering the whole EU.",
     world: "US: average $165,000 (Stack Overflow 2025, +13.8% in a year); cloud engineers — $189,000.",
@@ -331,7 +331,7 @@
   add("sre", {
     passive: ["Counts uptime in nines and worries about the third one"],
     ult: "Kubernetes + Go + an SLO culture",
-    plYoy: "2025: +6.7% UoP, +4.0% B2B (DevOps). 2026: DevOps bands — mid 19–24k, senior 24–31k zł (JobHunt), SRE in the upper half",
+    plYoy: "2025: +6.7% UoP, +4.0% B2B (DevOps). 2026: DevOps bands — mid 20–24k, senior 24–30k zł (JobHunt), SRE in the upper half",
     plNote: "Counted within the DevOps category (6.37% of postings); a senior SRE is usually in the upper part of that band",
     eu: "The role exists mostly at large product companies and banks in Western Europe.",
     world: "US: bands at the senior DevOps level and above; at big tech it's one of the best-paid engineering tracks.",
@@ -372,7 +372,7 @@
   add("cloud", {
     passive: ["Looks at the billing dashboard more often than at email"],
     ult: "AWS/Azure Professional + Terraform + FinOps",
-    plYoy: "2025: +6.7% UoP, +4.0% B2B (DevOps). 2026: AWS median range 23,000–28,560 zł (JobHunt); Antal: cloud architects 25–30k, network & cloud managers 31–39k zł",
+    plYoy: "2025: +6.7% UoP, +4.0% B2B (DevOps). 2026: AWS median range 23,520–28,560 zł (JobHunt); Antal: cloud architects 25–30k, network & cloud managers 31–39k zł",
     plNote: "There's no separate category. The table uses DevOps figures; cloud architects are closer to the Architecture category (average 20,264 zł UoP)",
     eu: "One of the most in-demand profiles in the EU; a lot of roles with full remote work inside the EU.",
     world: "US: average cloud engineer $189,000 (Stack Overflow 2025) — above backend and DevOps.",

@@ -13,7 +13,7 @@
   add("frontend", {
     passive: ["A latte, a mechanical keyboard and \"maybe I'll move to backend later\"", "Arguing about whether the world needs one more state manager"],
     ult: "Next.js + TypeScript + a real understanding of the backend — turns you into a fullstack developer without changing job title",
-    plYoy: "2025: +13.1% UoP (JS). 2026: pure frontend fell to 3.4% of No Fluff Jobs postings (5% in 2024), 146 CVs per junior opening; JavaScript median range 18,480–23,117 zł (JobHunt)",
+    plYoy: "2025: +13.1% UoP (JS). 2026: pure frontend fell to 3.4% of No Fluff Jobs postings (5% in 2024), 146 CVs per junior opening; JavaScript median range 20,160–25,200 zł (JobHunt)",
     plNote: "The reports have no separate \"Frontend\" category — figures are for the JS category (the largest on the market, 10.74% of postings)",
     eu: "Junior/mid frontend in the EU sits at the lower end of the general engineering band; senior in Western Europe rarely goes above the mid level of backend/platform roles.",
     world: "US: average $145,000 (Stack Overflow 2025, +7.4% on 2024). In Germany frontend is often paid on a par with fullstack (~€79.6k vs €75.4k).",
@@ -445,7 +445,7 @@
   add("go", {
     passive: ["`if err != nil` haunts my dreams"],
     ult: "Go + Kubernetes + distributed systems — the scarcest combination in Poland",
-    plYoy: "2025: +35.7% UoP — an industry record. 2026: median range 21,840–28,000 zł, B2B up to 28,560 zł; Warsaw pays the most — average upper band 29,058 zł (JobHunt)",
+    plYoy: "2025: +35.7% UoP — an industry record. 2026: median range 23,520–29,675 zł, B2B up to 30,000 zł; Kraków pays the most — average upper band 33,195 zł, Warsaw ≈31k (JobHunt)",
     plNote: "There are almost no junior postings: the language is taken up after experience on another stack. The B2B average is for 2024; justjoin.it doesn't publish it for 2025",
     eu: "Infrastructure and cloud companies in Western Europe pay above the average engineering level.",
     world: "Go is consistently in the upper part of language pay rankings, especially at cloud-native companies.",

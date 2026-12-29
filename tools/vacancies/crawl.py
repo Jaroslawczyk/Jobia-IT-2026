@@ -40,7 +40,9 @@ def one(u):
                 if d.get("@type")=="BreadcrumbList":
                     its=d.get("itemListElement",[])
                     if len(its)>1: rec["bc"]=its[1].get("name")
-            m=re.search(r"Aktywna|Nieaktywna|Wygasła|Zakończona",h); rec["status"]=m.group(0) if m else None
+            # уровень и статус: с декабря 2026 их нет в JSON-LD, берём из данных страницы
+            m=re.search(r'\\"exp\\":\\"([^"\\]+)\\"',h); rec["level"]=m.group(1).lower() if m else None
+            rec["status"]="Aktywna" if "Oferta aktywna" in h else "Nieaktywna"
             with lock: out.write(json.dumps(rec,ensure_ascii=False)+"\n"); cnt[0]+=1
             return
         except urllib.error.HTTPError as e:

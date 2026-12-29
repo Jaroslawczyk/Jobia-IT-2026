@@ -106,7 +106,7 @@ TECH = {k: {"pl": [0]*len(months), "waw": [0]*len(months)} for k in TECH_RX}
 LVL_TOTAL = [0, 0, 0]
 def level_of(r):
     m = re.search(r"Poziom: ([^.]+)\.", r.get("desc") or "")
-    v = (m.group(1).strip().lower() if m else "")
+    v = r.get("level") or (m.group(1).strip().lower() if m else "")
     return 0 if v in ("junior", "intern") else 1 if v == "regular" else 2 if v in ("senior", "lead", "expert", "manager") else None
 for r in uniq:
     mi = months.index(r["_d"].strftime("%Y-%m"))

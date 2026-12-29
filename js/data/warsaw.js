@@ -14,24 +14,24 @@
 
 const WAW_PAY = {
   frontend: {
-    ru: "JavaScript: Варшава платит больше всех городов (JobHunt, 2026), но и конкуренция максимальная — 146 CV на junior-вакансию во фронте (No Fluff Jobs).",
-    en: "JavaScript: Warsaw pays more than any other city (JobHunt, 2026), but competition peaks too — 146 CVs per junior frontend opening (No Fluff Jobs).",
-    pl: "JavaScript: Warszawa płaci najwięcej ze wszystkich miast (JobHunt, 2026), ale konkurencja też jest największa — 146 CV na ofertę juniorską we Frontendzie (No Fluff Jobs).",
+    ru: "JavaScript: в Варшаве больше всего вакансий, но верхняя вилка выше в Кракове — ≈28 против ≈25 тыс. zł (JobHunt, 29.12.2026); конкуренция максимальная — 146 CV на junior-вакансию во фронте (No Fluff Jobs).",
+    en: "JavaScript: Warsaw has the most openings, but Kraków's upper band is higher — ≈28k vs ≈25k zł (JobHunt, 29 Dec 2026); competition is at its peak — 146 CVs per junior frontend opening (No Fluff Jobs).",
+    pl: "JavaScript: Warszawa ma najwięcej ofert, ale górne widełki są wyższe w Krakowie — ok. 28 wobec 25 tys. zł (JobHunt, 29.12.2026); konkurencja jest największa — 146 CV na ofertę juniorską we Frontendzie (No Fluff Jobs).",
   },
   fullstack: {
-    ru: "JavaScript: самые высокие вилки в стране — в Варшаве (JobHunt, 2026).",
-    en: "JavaScript: the highest bands in the country are in Warsaw (JobHunt, 2026).",
-    pl: "JavaScript: najwyższe widełki w kraju są w Warszawie (JobHunt, 2026).",
+    ru: "JavaScript: больше всего вакансий — в Варшаве, но верхняя вилка выше в Кракове: ≈28 против ≈25 тыс. zł (JobHunt, 29.12.2026).",
+    en: "JavaScript: Warsaw has the most openings, but Kraków's upper band is higher: ≈28k vs ≈25k zł (JobHunt, 29 Dec 2026).",
+    pl: "JavaScript: najwięcej ofert jest w Warszawie, ale górne widełki są wyższe w Krakowie: ok. 28 wobec 25 tys. zł (JobHunt, 29.12.2026).",
   },
   go: {
-    ru: "Go: Варшава — самый высокооплачиваемый город, средняя верхняя вилка 29 058 zł (JobHunt, 2026).",
-    en: "Go: Warsaw is the best-paying city, average upper band 29,058 zł (JobHunt, 2026).",
-    pl: "Go: Warszawa to najlepiej płacące miasto, średnia górna widełka 29 058 zł (JobHunt, 2026).",
+    ru: "Go: больше всего вакансий — в Варшаве, средняя верхняя вилка ≈31 тыс. zł; выше только Краков — 33 195 zł (JobHunt, 29.12.2026).",
+    en: "Go: Warsaw has the most openings, average upper band ≈31k zł; only Kraków is higher — 33,195 zł (JobHunt, 29 Dec 2026).",
+    pl: "Go: najwięcej ofert jest w Warszawie, średnia górna widełka ok. 31 tys. zł; wyżej tylko Kraków — 33 195 zł (JobHunt, 29.12.2026).",
   },
   "data-eng": {
-    ru: "BigQuery: Варшава платит больше всех — ≈27 тыс. zł верхней вилки (JobHunt, 2026). Data — одна из трёх зон роста столицы (отчёт города).",
-    en: "BigQuery: Warsaw pays the most — ≈27k zł upper band (JobHunt, 2026). Data is one of the capital's three growth areas (city report).",
-    pl: "BigQuery: Warszawa płaci najwięcej — ok. 27 tys. zł górnej widełki (JobHunt, 2026). Data to jeden z trzech obszarów wzrostu stolicy (raport miasta).",
+    ru: "BigQuery: больше всего вакансий — в Варшаве, верхняя вилка ≈26 тыс. zł; выше Вроцлав (≈30 тыс.) и Краков (≈28 тыс.) (JobHunt, 29.12.2026). Data — одна из трёх зон роста столицы (отчёт города).",
+    en: "BigQuery: Warsaw has the most openings, upper band ≈26k zł; Wrocław (≈30k) and Kraków (≈28k) are higher (JobHunt, 29 Dec 2026). Data is one of the capital's three growth areas (city report).",
+    pl: "BigQuery: najwięcej ofert jest w Warszawie, górna widełka ok. 26 tys. zł; wyżej Wrocław (ok. 30 tys.) i Kraków (ok. 28 tys.) (JobHunt, 29.12.2026). Data to jeden z trzech obszarów wzrostu stolicy (raport miasta).",
   },
   "data-analyst": {
     ru: "Data — одна из трёх зон роста Варшавы (отчёт «Warszawa. Talenty i rynek pracy 2026»); основной работодатель — банки и SSC.",

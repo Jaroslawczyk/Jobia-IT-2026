@@ -36,5 +36,5 @@ const WAW_SHARE = VAC.total.waw.reduce((a, b) => a + b, 0) / TOTAL_OFFERS;
 /* Варшава к польской медиане, [UoP, B2B]. Основа (сентябрь 2026):
    No Fluff Jobs — Варшава №1 в стране на UoP (верхняя медиана junior 14,4 тыс.,
    senior 25,3 тыс. zł брутто, +10% г/г), но на B2B −3,3% г/г и уступает Кракову;
-   JobHunt — в Go, JavaScript, BigQuery самые высокие вилки в Варшаве (+0–4%). */
+   JobHunt (29.12.2026) — в Go и JavaScript верхние вилки выше в Кракове, в BigQuery — во Вроцлаве. */
 const WAW_K = { jun: [1.10, 1.04], mid: [1.06, 1.03], sen: [1.07, 1.02] };

@@ -31,7 +31,7 @@ job portals; for every posting the publication date, company and city are parsed
   jobhunt.pl.
 
 Heads-up: a posting stays live for about 30 days, so most active openings were posted in
-the last month — the six-month window adds only about a fifth on top of “this month”.
+the last month — the six-month window adds about half as much again on top of “this month”.
 
 Refreshing (every month or two):
 
@@ -40,7 +40,7 @@ mkdir -p /tmp/jh && cd /tmp/jh
 curl -sLO https://jobhunt.pl/sitemap/2.xml && curl -sLO https://jobhunt.pl/sitemap/3.xml   # → jh2.xml / jh3.xml
 mv 2.xml jh2.xml; mv 3.xml jh3.xml
 python3 -I <repo>/tools/vacancies/crawl.py /tmp/jh /tmp/jh/offers.jsonl      # ≈ 40 minutes, can be interrupted
-python3 -I <repo>/tools/vacancies/build.py /tmp/jh/offers.jsonl 2026-12-12 <repo>/js/data/vacancies.js
+python3 -I <repo>/tools/vacancies/build.py /tmp/jh/offers.jsonl 2026-12-29 <repo>/js/data/vacancies.js
 python3 -I <repo>/tools/vacancies/apply_shares.py                            # role shares and Warsaw shares
 ```
 
@@ -55,7 +55,7 @@ sitemap and ordinary pages, six requests in parallel.
 
 ## “Openings” mode — the full list
 
-The third mode lists **every opening** (15,733 without duplicates), each with a link to its
+The third mode lists **every opening** (15,088 without duplicates), each with a link to its
 page on jobhunt.pl, so the counts on the cards can be checked. Filters: track, publication
 date (quick periods 7 days / 30 days / this month / 3 months / everything, or your own
 from–to dates), city (Warsaw / remote / other), level, and text search over title, company
@@ -79,7 +79,7 @@ since 2020, so every point is tagged in `js/data/history.js`: `src` — a publis
 (justjoin.it annual totals for 2021–2025, pay medians for 2023 and 2025, level shares),
 `est` — the author’s estimate, `fc` — forecast. For a role the shape of the curve follows
 the market and the role’s share is held constant (except AI/ML, frontend and PM, where a
-shift has been published); the scale is tied to our data (the curve gives as many openings in the current month as were posted in the last 30 days; December is the fact as of 12 Dec and matches the openings list). In the tooltip, “in the openings list for the month” shows what is still active for that month — older postings are already gone — and clicking a bar opens the list for that month.
+shift has been published); the scale is tied to our data (the curve gives as many openings in the current month as were posted in the last 30 days; December is the fact as of 29 Dec and matches the openings list). In the tooltip, “in the openings list for the month” shows what is still active for that month — older postings are already gone — and clicking a bar opens the list for that month.
 
 **The forecast has three modes.** “On current data” (three growth scenarios, no AI
 adjustment); “moderate AI” (the lenient case: assistants speed work up and take part of the
@@ -245,7 +245,7 @@ Fields left empty keep falling back to English.
 
 - **Currency** (PLN · EUR · USD · UAH · BYN · RUB). Numeric salaries are stored in PLN and
   converted at the rates in `js/data/currency.js` (hand-entered; the date is in the `updated`
-  field — currently 09.12.2026, BYN from the exchange rate rather than the official one).
+  field — currently 28.12.2026, BYN from the exchange rate rather than the official one).
 - **Filters (roles)**: group, technology, search, AI risk, entry barrier, study time “from
   scratch”, openings period, “openings from N”. Sorting — by demand, salary, openings,
   ease of entry, alphabet.
@@ -275,6 +275,6 @@ Fields left empty keep falling back to English.
   other languages show a banner.
 - Salary bands per role (`pl.jun/mid/sen`) were not refreshed: JobHunt does not split pay
   into UoP and B2B.
-- Next market refresh (data was refreshed on 12.12.2026): rebuild `VAC` (`tools/vacancies`),
+- Next market refresh (data was refreshed on 29.12.2026): rebuild `VAC` (`tools/vacancies`),
   run `apply_shares.py`, check `WAW_K` (config.js), `yoy` in roles.js, the facts in
   regions.js + facts-i18n.js, the sources block (sources.js) and the points in `history.js`.

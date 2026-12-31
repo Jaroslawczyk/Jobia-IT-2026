@@ -39,9 +39,12 @@ const HIST = {
     { y: 2026, v: 176,   k: "est", ref: "Оценка по темпам Barometr rynku pracy 2026: I кв. +116%, I пол. +86%, II кв. ≈ +56%, дальше принято +40%" },
   ],
 
-  /* прогноз «по текущим данным»: рост потока, % к предыдущему году: [пессимистичный, базовый, оптимистичный];
+  /* Пересмотрено 31.12.2026: 2027 год ниже прежнего (базовый +3% вместо +6%), потому что прогноз
+     ManpowerGroup для IT на I кв. 2027 упал с +12% до +2% нетто, а объявлений на theprotocol.it за год
+     стало лишь на ≈ 6% больше. Свидетельства со ссылками — AIEV в конце файла.
+     прогноз «по текущим данным»: рост потока, % к предыдущему году: [пессимистичный, базовый, оптимистичный];
      без поправки на ИИ — продолжение нынешних тенденций. Сценарий «с перспективой ИИ» — AIFC ниже. */
-  flowFc: { 2027: [-8, 6, 15], 2028: [-4, 5, 12], 2029: [0, 4, 9], 2030: [2, 4, 8] },
+  flowFc: { 2027: [-12, 3, 12], 2028: [-6, 4, 11], 2029: [-2, 4, 9], 2030: [0, 4, 8] },
 
   /* доли уровней, %: [junior, mid, senior]; позиция — середина года */
   levels: [
@@ -53,7 +56,7 @@ const HIST = {
     { y: 2025, v: [4.8, 43.7, 51.5], k: "src", ref: "justjoin.it: 4,79 / 43,73 / 51,48% в 2025 г." },
   ],
   /* сдвиг долей в прогнозе, п.п. в год: [junior, mid, senior] */
-  levelsFc: [-0.1, -0.4, 0.5],
+  levelsFc: [-0.2, -0.5, 0.7],
 
   /* медианы вилок UoP брутто, zł/мес.: [junior, mid, senior]; позиция — середина периода */
   pay: [
@@ -65,7 +68,7 @@ const HIST = {
     { t: "2026-12", v: [8400, 15700, 22600], k: "est", ref: "Оценка: +5% к 2025 г. (Antal 2026: +2,3% г/г в среднем по IT; No Fluff Jobs: верхняя медиана UoP +10% г/г)" },
   ],
   /* рост вилок в прогнозе, % в год: [junior, mid, senior] (базовый сценарий) */
-  payFc: [3, 4, 4.5],
+  payFc: [2, 3, 4],
 
   /* направления, у которых есть опубликованный сдвиг доли (иначе доля принята постоянной):
      множитель доли направления по годам относительно 2026 = 1 */
@@ -96,6 +99,9 @@ const HIST = {
        (TypeScript, Python, React, Rust, SQL), усиливаются; редкие и узкие (Ruby, Scala,
        Laravel, Angular…) теряют новичков и новые проекты;
      • полностью исчезает не роль, а её рутинная часть.
+   Пересмотр 31.12.2026 (после GPT-6.3 Astra, Claude Opus 5.6 и закрытых моделей): эффект наступает
+   раньше (ramp выше), коридор шире (band), ставки ряда направлений сдвинуты по свежим данным о найме.
+   Общее сжатие shift не усилено: обвала найма в данных нет. Чем обосновано — AIEV ниже.
    modes.soft — «умеренный ИИ» (лояльный): инструменты помогают, но не отменяют найм;
                 ставки вдвое мягче, сдвиг уровней и вилок небольшой.
    modes.hard — «сильный ИИ» (пессимистичный для вакансий всех профессий): агенты и инструменты
@@ -108,15 +114,15 @@ const HIST = {
    ============================================================= */
 const AIFC = {
   modes: {
-    soft: { pos: 0.5, neg: 0.5, shift: 0, ramp: { 2027: 0.6, 2028: 1, 2029: 1.3, 2030: 1.5 }, band: 2, levelsFc: [-0.6, -0.5, 1.1], payFc: [2.5, 4, 5.5] },
-    hard: { pos: 0.4, neg: 1.6, shift: -8, ramp: { 2027: 0.8, 2028: 1.2, 2029: 1.5, 2030: 1.6 }, band: 4, levelsFc: [-2.2, -1.6, 3.8], payFc: [-1.5, 1, 3.5] },
+    soft: { pos: 0.5, neg: 0.5, shift: 0, ramp: { 2027: 0.8, 2028: 1.1, 2029: 1.4, 2030: 1.6 }, band: 3, levelsFc: [-0.7, -0.6, 1.3], payFc: [1.5, 3, 4.5] },
+    hard: { pos: 0.4, neg: 1.6, shift: -8, ramp: { 2027: 1, 2028: 1.4, 2029: 1.7, 2030: 1.9 }, band: 5, levelsFc: [-2.2, -1.8, 4], payFc: [-2, 0.5, 3] },
   },
   roles: {
-    frontend:   { r: -5,  n: "Вёрстка по макету и типовые формы генерируются ассистентами; сжимается вход junior, растут сложные интерфейсы, a11y и производительность." },
-    backend:    { r: -2,  n: "CRUD и интеграции пишет ассистент; спрос смещается к надёжности, данным и архитектуре." },
+    frontend:   { r: -6,  n: "Вёрстка по макету и типовые формы генерируются ассистентами; сжимается вход junior, растут сложные интерфейсы, a11y и производительность." },
+    backend:    { r: -3,  n: "CRUD и интеграции пишет ассистент; спрос смещается к надёжности, данным и архитектуре. theprotocol.it осенью 2026: ниша крупнейшая, но объявлений чуть меньше." },
     fullstack:  { r: 1,   n: "Вайбкодинг: один инженер с ассистентом собирает продукт целиком — растёт «продуктовый инженер»." },
     mobile:     { r: -3,  n: "Типовые экраны и обвязка генерируются; остаются платформенные API, производительность и on-device ML." },
-    gamedev:    { r: -2,  n: "Прототипы и ассеты ускоряются ИИ; ценятся инженеры по производительности и сетевому коду." },
+    gamedev:    { r: -6,  n: "Объявлений в gamedev на 44% меньше, чем год назад (theprotocol.it, ноябрь 2026); прототипы и ассеты делает ИИ. Ценятся производительность и сетевой код." },
     embedded:   { r: 2,   n: "Регуляторика (CRA) и edge-ML добавляют работы; сами прошивки ИИ пишет хуже — слишком много железа и ограничений." },
     desktop:    { r: -4,  n: "Новые проекты идут в веб; поддержку и миграции ускоряют ассистенты." },
     php:        { r: -5,  n: "Легаси мигрируют ассистентами на другие стеки; новых проектов мало." },
@@ -124,24 +130,24 @@ const AIFC = {
     scala:      { r: -6,  n: "Узкая ниша, мало обучающих примеров; новые команды выбирают Kotlin/Java." },
     ruby:       { r: -7,  n: "Маленькое сообщество и мало новых проектов; Rails-монолиты поддерживаются, найма почти нет." },
     "data-eng": { r: 5,   n: "Данные — топливо ИИ: lakehouse, качество данных, векторные хранилища и пайплайны для RAG." },
-    "data-analyst": { r: -7, n: "Self-service BI и ассистенты отвечают на «простые вопросы» без аналитика; остаются постановка задач и интерпретация." },
+    "data-analyst": { r: -6, n: "Self-service BI и ассистенты отвечают на «простые вопросы» без аналитика; остаются постановка задач и интерпретация." },
     "data-science": { r: -4, n: "Классический DS сливается с AI-инженерией; остаются эксперименты, статистика и оценка моделей." },
-    aiml:       { r: 14,  n: "Самая быстрорастущая роль: агенты, RAG, оценка и безопасность моделей, стоимость инференса." },
-    mlops:      { r: 12,  n: "Внутренние AI-платформы, инференс, GPU и FinOps — новая инфраструктурная дисциплина." },
-    devops:     { r: 2,   n: "Рутина пайплайнов уходит агентам, но растёт platform engineering и инфраструктура под ИИ." },
+    aiml:       { r: 16,  n: "Самая быстрорастущая роль: агенты, RAG, оценка и безопасность моделей, стоимость инференса. Объявлений почти вдвое больше за год (theprotocol.it, 2026)." },
+    mlops:      { r: 14,  n: "Внутренние AI-платформы, инференс, GPU и FinOps; компании переносят модели в свой закрытый контур — их нужно разворачивать и сопровождать." },
+    devops:     { r: 3,   n: "Рутина пайплайнов уходит агентам, но растёт platform engineering и инфраструктура под ИИ. Закрытые корпоративные ИИ добавляют работу внутри компаний." },
     sre:        { r: 3,   n: "Больше автоматических систем — больше инцидентов и сложных зависимостей; AIOps помогает, но не заменяет." },
     cloud:      { r: 1,   n: "Облако под ИИ-нагрузки, FinOps и суверенные облака; типовые конфигурации генерируются." },
     sysadmin:   { r: -8,  n: "Ручное администрирование автоматизируется; выживает тот, кто владеет автоматизацией и безопасностью." },
     network:    { r: -2,  n: "Сети как код и AIOps снижают рутину; растёт сетевая безопасность." },
     dba:        { r: -6,  n: "Тюнинг и бэкапы автоматизируются управляемыми БД и ассистентами; остаются миграции и надёжность." },
-    security:   { r: 7,   n: "Код пишется быстрее и небрежнее, атаки автоматизируются — спрос на AppSec, IAM и безопасность ИИ растёт." },
-    grc:        { r: 6,   n: "AI Act, NIS2, DORA и CRA требуют людей, которые отвечают за соответствие и риски ИИ." },
+    security:   { r: 9,   n: "Код пишется быстрее и небрежнее, атаки автоматизируются — спрос на AppSec, IAM и безопасность ИИ растёт. Объявлений ≈ +35% за год; самые сильные в кибератаках модели доступны только проверенным организациям, поэтому защита становится отдельной задачей." },
+    grc:        { r: 7,   n: "AI Act, NIS2, DORA и CRA требуют людей, которые отвечают за соответствие и риски ИИ." },
     "qa-manual": { r: -14, n: "Ручная регрессия по скриптам почти полностью заменяется: ИИ генерирует и прогоняет тесты; остаётся исследовательское тестирование." },
     "qa-auto":  { r: -3,  n: "Ассистенты пишут тесты, но нужен тот, кто отвечает за качество и тестирует сами ИИ-системы." },
-    architect:  { r: 4,   n: "Кода становится больше, сложность растёт — выше цена ошибки в архитектуре и проверке решений ИИ." },
+    architect:  { r: 6,   n: "Кода становится больше, сложность растёт — выше цена ошибки в архитектуре и проверке решений ИИ. Объявлений больше чем в полтора раза за год (theprotocol.it, 2026)." },
     pm:         { r: -4,  n: "Статус-отчёты, планирование и координацию берут на себя агенты; ценятся риски, поставщики и AI-проекты." },
     product:    { r: 2,   n: "Прототипы дешевеют, значит выше цена правильного выбора: discovery, метрики и ИИ-функции продукта." },
-    ba:         { r: -7,  n: "Черновики требований, диаграммы и спецификации пишет ИИ; остаются домен, интервью и согласование." },
+    ba:         { r: -5,  n: "Черновики требований, диаграммы и спецификации пишет ИИ; остаются домен, интервью и согласование. Business Analytics на theprotocol.it за 90 дней осенью 2026 выросла на 7,8% — спад мягче, чем ожидалось." },
     uxui:       { r: -6,  n: "Макеты по шаблону генерируются; сжат вход junior, ценятся ресёрч, системное мышление и интерфейсы для ИИ." },
     erp:        { r: 1,   n: "Миграции на S/4HANA продолжаются; ИИ ускоряет доработки, но внедрение остаётся командной работой." },
     support:    { r: -16, n: "Первая линия поддержки (L1) почти полностью переходит к ИИ-агентам; остаются L2/L3 и application support." },
@@ -177,7 +183,7 @@ const AIFC = {
     "Power BI": { r: -3, n: "Простые отчёты строят ассистенты." },
     "PyTorch": { r: 7, n: "Основа дообучения и инференса." },
     "LLM и RAG": { r: 30, n: "Практика №1 нового десятилетия: агенты, поиск по знаниям, оценка качества." },
-    "Kubernetes": { r: 1, n: "Стандарт инфраструктуры, в том числе для ИИ; абстрагируется платформами." },
+    "Kubernetes": { r: 3, n: "Стандарт инфраструктуры, в том числе для ИИ; абстрагируется платформами. Закрытые корпоративные ИИ разворачивают на нём." },
     "Terraform": { r: 3, n: "IaC удобно генерировать и проверять." },
     "PostgreSQL": { r: 4, n: "Расширения для векторов (pgvector) делают её базой по умолчанию." },
     "Oracle / MS SQL": { r: -5, n: "Миграции на PostgreSQL и облачные БД." },
@@ -193,7 +199,31 @@ const AIFC = {
     "Scrum / Agile": { r: -5, n: "Ритуалы упрощаются, команды становятся меньше." },
     "NIS2 / DORA / GDPR": { r: 8, n: "Регуляторика ИИ и кибербезопасности (AI Act, CRA) расширяет обязательный объём работ." },
     "SIEM (Splunk, Sentinel)": { r: 4, n: "Больше событий и автоматических атак." },
-    "VMware / Proxmox": { r: -4, n: "Миграции в облако и контейнеры." },
+    "Unity": { r: -5, n: "Вместе с gamedev: объявлений на 44% меньше за год (theprotocol.it, 2026)." },
+    "Unreal Engine": { r: -5, n: "Сжимается вместе с рынком gamedev." },
+    "VMware / Proxmox": { r: -2, n: "Миграции в облако и контейнеры. Частично компенсирует перенос инференса ИИ в частные облака." },
     "Cisco / сети": { r: -3, n: "Сети как код." },
   },
 };
+
+/* =============================================================
+   AIEV — на чём основан прогноз: свежие данные об ИИ и найме (собрано 31.12.2026)
+   -------------------------------------------------------------
+   d — дата публикации, url — источник, ru / en / pl — [название, что известно и как это
+   повлияло на прогноз]. Показывается под графиком рынка. Факты опубликованы источниками;
+   перевод фактов в ставки сценариев — авторское решение.
+   Цифры взяты из поисковой выдачи по этим страницам (сами страницы при сборе были недоступны) —
+   при следующем обновлении стоит сверить с оригиналом.
+   ============================================================= */
+const AIEV = [
+  {"d": "2026-12-11", "url": "https://openai.com/index/introducing-gpt-6-3-astra/", "ru": ["GPT-6.3 Astra", "вышла 11.12.2026. По данным OpenAI, решает 67,3% задач Terminal-Bench 4.1 примерно за $4,4 на задачу; у Claude Fable 5.2 — 65,8% и около $50. Для прогноза важна цена: по замеру OpenAI, близкий результат стоит примерно в 11 раз дешевле."], "en": ["GPT-6.3 Astra", "released on 11 Dec 2026. OpenAI reports 67.3% on Terminal-Bench 4.1 at about $4.4 per task, against 65.8% and about $50 for Claude Fable 5.2. What matters for the forecast is cost: by OpenAI's own measurement a similar result is about 11 times cheaper."], "pl": ["GPT-6.3 Astra", "wydany 11.12.2026. Według OpenAI rozwiązuje 67,3% zadań Terminal-Bench 4.1 za ok. 4,4 USD za zadanie; Claude Fable 5.2 — 65,8% i ok. 50 USD. Dla prognozy ważna jest cena: według pomiaru OpenAI podobny wynik kosztuje ok. 11 razy mniej."]},
+  {"d": "2026-12-21", "url": "https://www.anthropic.com/claude/opus", "ru": ["Claude Opus 5.6", "вышла 21.12.2026 по цене Opus 5.5. По данным Anthropic: Terminal-Bench-Science 79,3% против 58,7% у Opus 5.5, бизнес-процессы AutomationBench — 63% против 27%. Поэтому рутина бизнес-процессов и поддержки сжимается раньше."], "en": ["Claude Opus 5.6", "released on 21 Dec 2026 at the Opus 5.5 price. Anthropic reports 79.3% on Terminal-Bench-Science against 58.7% for Opus 5.5, and 63% against 27% on AutomationBench business workflows. So routine business processes and support shrink earlier."], "pl": ["Claude Opus 5.6", "wydany 21.12.2026 w cenie Opus 5.5. Według Anthropic: Terminal-Bench-Science 79,3% wobec 58,7% w Opus 5.5, procesy biznesowe AutomationBench — 63% wobec 27%. Dlatego rutyna procesów biznesowych i wsparcia kurczy się wcześniej."]},
+  {"d": "2026-11-20", "url": "https://metr.org/blog/2026-11-20-q4-2026-capability-update/", "ru": ["METR, IV кв. 2026", "длина задач, которые агенты доводят до конца, удваивается примерно каждые 3,6 месяца (интервал 2,1–4,9). Поэтому эффект ИИ в обоих сценариях начинается раньше, а коридор стал шире."], "en": ["METR, Q4 2026", "the length of tasks agents can complete doubles roughly every 3.6 months (interval 2.1–4.9). So the AI effect starts earlier in both scenarios and the band is wider."], "pl": ["METR, IV kw. 2026", "długość zadań, które agenci doprowadzają do końca, podwaja się mniej więcej co 3,6 miesiąca (przedział 2,1–4,9). Dlatego efekt AI w obu scenariuszach zaczyna się wcześniej, a pas jest szerszy."]},
+  {"d": "2026-11-09", "url": "https://www.anthropic.com/claude/mythos", "ru": ["Закрытые модели: Claude Mythos 5.2", "доступна только проверенным организациям (киберзащита и науки о жизни), общедоступная версия с ограничениями — Fable 5.2. Что умеют закрытые модели, видно не полностью, — это довод за широкий коридор и за рост безопасности."], "en": ["Restricted models: Claude Mythos 5.2", "available only to vetted organisations (cyber defence and life sciences); the public version with safeguards is Fable 5.2. What restricted models can do is only partly visible — a reason for a wide band and for growth in security."], "pl": ["Modele zamknięte: Claude Mythos 5.2", "dostępny tylko dla zweryfikowanych organizacji (cyberobrona i nauki o życiu); publiczna wersja z zabezpieczeniami to Fable 5.2. Możliwości modeli zamkniętych widać tylko częściowo — to argument za szerokim pasem i wzrostem bezpieczeństwa."]},
+  {"d": "2026-06", "url": "https://news.broadcom.com/releases/broadcom-private-cloud-outlook-2026", "ru": ["ИИ в закрытом контуре компаний", "56% крупных компаний запускают или планируют запускать рабочие ИИ-нагрузки в частном облаке (опрос Broadcom, 1 800 руководителей; Broadcom сама продаёт частные облака). Отсюда рост MLOps, DevOps и Kubernetes."], "en": ["Private AI inside companies", "56% of large companies run or plan to run production AI in a private cloud (Broadcom survey of 1,800 IT leaders; Broadcom sells private clouds itself). Hence the growth in MLOps, DevOps and Kubernetes."], "pl": ["AI w zamkniętym środowisku firm", "56% dużych firm uruchamia lub planuje uruchamiać produkcyjne AI w chmurze prywatnej (ankieta Broadcom, 1800 menedżerów IT; Broadcom sam sprzedaje chmury prywatne). Stąd wzrost MLOps, DevOps i Kubernetes."]},
+  {"d": "2026-12", "url": "https://biuroprasowe.manpowergroup.pl/482854-26-firm-it-planuje-zwolnienia-niemal-tyle-samo-nowe-rekrutacje-rynek-pracy-it-hamuje-niekoniecznie", "ru": ["ManpowerGroup, I кв. 2027", "в IT Польши 28% компаний планируют нанимать, 26% — сокращать; прогноз нетто +2% против +12% кварталом раньше. Рост в 2027 году поэтому снижен."], "en": ["ManpowerGroup, Q1 2027", "in Polish IT 28% of companies plan to hire and 26% to cut; the net outlook is +2% against +12% a quarter earlier. Growth in 2027 is lowered accordingly."], "pl": ["ManpowerGroup, I kw. 2027", "w polskim IT 28% firm planuje zatrudniać, 26% — redukować; prognoza netto +2% wobec +12% kwartał wcześniej. Dlatego wzrost w 2027 r. jest obniżony."]},
+  {"d": "2026-12", "url": "https://www.rp.pl/rynek-pracy/art45537881-300-wyslanych-cv-i-poltora-roku-bez-pracy-tak-zmienia-sie-rynek-it-w-erze-ai", "ru": ["theprotocol.it / Rzeczpospolita", "IT-объявлений за год ≈ +6%; AI/ML почти вдвое больше, архитектура больше чем +50%, кибербезопасность ≈ +35%, gamedev −44%. По этим цифрам сдвинуты ставки направлений."], "en": ["theprotocol.it / Rzeczpospolita", "IT postings about +6% over the year; AI/ML nearly doubled, architecture over +50%, cybersecurity about +35%, gamedev −44%. The rates per track are shifted by these figures."], "pl": ["theprotocol.it / Rzeczpospolita", "ogłoszeń IT ok. +6% przez rok; AI/ML prawie dwukrotnie więcej, architektura ponad +50%, cyberbezpieczeństwo ok. +35%, gamedev −44%. Według tych liczb przesunięto stawki kierunków."]},
+  {"d": "2026-11-24", "url": "https://hiringlab.indeed.com/2026/11/24/us-labor-market-snapshot-november-2026/", "ru": ["Indeed, США", "вакансий разработчиков в ноябре +23,4% за год, 71% прироста — senior. Но Experis за тот же месяц показывает −15%: источники расходятся. Обвала найма в данных нет, поэтому общее сжатие в «сильном ИИ» не усилено."], "en": ["Indeed, US", "software postings were up 23.4% on the year in November, with 71% of the growth in senior roles. Experis, however, shows −15% for the same month, so sources disagree. There is no hiring collapse in the data, so the general squeeze in “strong AI” is not increased."], "pl": ["Indeed, USA", "ofert dla programistów w listopadzie +23,4% r/r, 71% wzrostu to seniorzy. Experis za ten sam miesiąc pokazuje jednak −15%: źródła się różnią. W danych nie ma załamania rekrutacji, więc ogólne ściskanie w „silnym AI” nie zostało zwiększone."]},
+  {"d": "2026-08-12", "url": "https://digitaleconomy.stanford.edu/news/canariesaug26/", "ru": ["Стэнфорд, август 2026", "занятость людей 22–25 лет в профессиях, сильно затронутых ИИ, на ≈ 19% ниже, чем была бы без отставания от остальных. Причинность не доказана. Доля junior в прогнозе падает быстрее, чем раньше."], "en": ["Stanford, August 2026", "employment of 22–25-year-olds in highly AI-exposed occupations is about 19% below where it would be had it kept pace with others. Causality is not proven. The junior share in the forecast falls faster than before."], "pl": ["Stanford, sierpień 2026", "zatrudnienie osób w wieku 22–25 lat w zawodach mocno narażonych na AI jest o ok. 19% niższe, niż gdyby nadążało za pozostałymi. Związek przyczynowy nie jest dowiedziony. Udział juniorów w prognozie spada szybciej niż wcześniej."]},
+  {"d": "2026-12", "url": "https://kadry.infor.pl/kadry/wynagrodzenia/7718254,kto-moze-liczyc-na-podwyzki-w-2027-roku.html", "ru": ["Infor.pl, зарплаты 2027", "зарплаты в IT растут не быстрее ≈ 3% в год. Рост вилок в прогнозе снижен до 2–4% в год."], "en": ["Infor.pl, pay in 2027", "IT pay is growing by no more than about 3% a year. Pay growth in the forecast is lowered to 2–4% a year."], "pl": ["Infor.pl, płace 2027", "płace w IT rosną nie szybciej niż ok. 3% rocznie. Wzrost widełek w prognozie obniżono do 2–4% rocznie."]},
+];

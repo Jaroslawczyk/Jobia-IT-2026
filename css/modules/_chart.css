@@ -238,3 +238,44 @@
 .ai-cols > div { min-width: 0; }
 .ai-cols h6 { margin: 0 0 6px; font-size: 12.5px; }
 .ai-cols h6.mid { color: var(--amber); }
+
+/* график рынка: выбор уровня и города, рейтинг направлений на уровне */
+.mk-lv,
+.mk-city { margin-bottom: 8px; }
+.mk-lv .ch-pre.on { background: var(--on); border-color: var(--on); }
+.mk-city small { opacity: .7; font-size: 11px; font-variant-numeric: tabular-nums; }
+
+.mk-rank { margin-top: 14px; }
+.mk-rank h5 { margin: 0 0 8px; font-size: 13.5px; color: var(--text); }
+.mk-rank h5 small { color: var(--dim); font-weight: 400; }
+.mk-rank-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 6px 14px; }
+
+.mk-r
+{
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 34px;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 12.5px;
+  text-align: start;
+  color: var(--text);
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  background: linear-gradient(var(--c), var(--c)) left bottom / var(--w) 2px no-repeat, var(--panel2);
+}
+
+.mk-r:hover { outline: 1px solid var(--c); }
+.mk-r b { font-variant-numeric: tabular-nums; }
+.mk-r small { color: var(--dim); text-align: end; }
+
+/* на чём основан прогноз */
+.mk-ev { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.facts .mk-ev summary { display: list-item; cursor: pointer; font-size: 13px; }
+.mk-ev summary b { color: var(--cyan); }
+.mk-ev summary span { color: var(--dim); font-size: 12px; }
+.facts .mk-ev ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.facts .mk-ev li { display: block; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.mk-ev a { color: var(--cyan); }

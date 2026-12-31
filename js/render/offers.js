@@ -24,7 +24,7 @@ function loadOffers(cb) {
   if (_offersState === "loading") return;
   _offersState = "loading";
   const s = document.createElement("script");
-  s.src = "js/data/offers.js?v=20261229a";
+  s.src = "js/data/offers.js?v=20261231a";
   s.onload = () => { _offersState = "ready"; cb(); };
   s.onerror = () => { _offersState = "error"; cb(); };
   document.head.appendChild(s);
@@ -38,9 +38,14 @@ const isoOf = d => new Date(_isoMs(OFFERS.since) + d * _dayMs).toISOString().sli
 
 function prepOffers() {
   if (_offerIdx) return _offerIdx;
-  const remote = OFFERS.cities.map(c => /zdaln|remote/i.test(c));
+  /* города каждой строки OFFERS.cities по шаблонам CITYVAC — те же, что у графика рынка (tools/vacancies/cities.py) */
+  const fold = s => s.toLowerCase().replace(/ł/g, "l").normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  const rx = CITYVAC.cities.filter(c => c.rx).map(c => [c.id, new RegExp(c.rx)]), rem = new RegExp(CITYVAC.remoteRx);
+  const cityIds = OFFERS.cities.map(c => { const f = fold(c); return rx.filter(x => x[1].test(f)).map(x => x[0]); });
+  const isRemote = r => r[9] === 2 || (!(r[9] >= 0) && rem.test(fold(OFFERS.cities[r[3]] + " " + r[6])));
+  const inCity = (r, id) => id === "waw" ? !!r[5] : id === "remote" ? isRemote(r) : id === "other" ? !r[5] && !cityIds[r[3]].length && !isRemote(r) : cityIds[r[3]].includes(id);
   const lastDay = dayOf(OFFERS.asOf);
-  _offerIdx = { remote, lastDay, counts: OFFERS.roles.map(() => 0) };
+  _offerIdx = { inCity, lastDay, counts: OFFERS.roles.map(() => 0) };
   for (const r of OFFERS.rows) _offerIdx.counts[r[1]]++;
   return _offerIdx;
 }
@@ -69,7 +74,7 @@ function renderOffers() {
   const rc = offerRoleCounts();
   $("orole").innerHTML = optionList(state.oRole, [["all", `${t("of_role")}: ${t("allDirs")} (${fmt(rc.all)})`]].concat(
     OFFERS.roles.map((id, i) => [id, `${offerRoleName(id)} (${fmt(rc.counts[i])})`]).sort((a, b) => a[0] === "other" ? 1 : b[0] === "other" ? -1 : a[1].localeCompare(b[1], state.lang))));
-  $("ocity").innerHTML = optionList(state.oCity, [["all", `${t("of_city")}: ${t("any")}`], ["waw", t("waw")], ["remote", t("of_remote")], ["other", t("of_other_city")]]);
+  $("ocity").innerHTML = optionList(state.oCity, [["all", `${t("of_city")}: ${t("any")}`], ...CITY_IDS.slice(1).map(id => [id, cityName(id)])]);
   $("olevel").innerHTML = optionList(state.oLevel, [["all", `${t("of_level")}: ${t("any")}`], ["0", "junior"], ["1", "mid"], ["2", "senior"], ["-1", t("of_nolevel")]]);
   $("ofrom").min = $("oto").min = OFFERS.since; $("ofrom").max = $("oto").max = OFFERS.asOf;
   $("ofrom").value = state.oFrom; $("oto").value = state.oTo; $("oq").value = state.oQ;
@@ -88,9 +93,7 @@ function offerPredicate(skipRole) {
     if (r[0] < a || r[0] > b) return false;
     if (roleIdx !== -2 && r[1] !== roleIdx) return false;
     if (lv !== null && r[4] !== lv) return false;
-    if (state.oCity === "waw" && !r[5]) return false;
-    if (state.oCity === "remote" && !ix.remote[r[3]]) return false;
-    if (state.oCity === "other" && (r[5] || ix.remote[r[3]])) return false;
+    if (state.oCity !== "all" && !ix.inCity(r, state.oCity)) return false;
     if (q && !(r[6] + " " + OFFERS.companies[r[2]] + " " + OFFERS.cities[r[3]]).toLowerCase().includes(q)) return false;
     return true;
   };
@@ -149,10 +152,18 @@ function resetOffers() {
   renderOffers();
 }
 
-/* из графика: клик по столбцу месяца → список за этот месяц (для направления или для всех) */
-function openOffersMonth(roleId, ym) {
+/* из рейтинга под графиком рынка: направление + город + уровень за последние 30 дней */
+function openOffers30(roleId, city, level) {
+  Object.assign(state, { mode: "offers", oRole: roleId, oQ: "", oCity: city, oLevel: String(level), oSort: "new", oShown: 100, oFrom: VAC.last30.since, oTo: VAC.asOf });
+  renderChrome();
+  window.scrollTo(0, 0);
+}
+
+/* из графика: клик по столбцу месяца → список за этот месяц (для направления или для всех);
+   city, level — если график отфильтрован по городу или уровню */
+function openOffersMonth(roleId, ym, city, level) {
   const asOf = VAC.asOf, [y, m] = ym.split("-").map(Number), last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-  Object.assign(state, { mode: "offers", oRole: roleId, oQ: "", oCity: "all", oLevel: "all", oSort: "new", oShown: 100 });
+  Object.assign(state, { mode: "offers", oRole: roleId, oQ: "", oCity: city || "all", oLevel: level == null ? "all" : String(level), oSort: "new", oShown: 100 });
   state.oFrom = ym + "-01"; state.oTo = last < asOf ? last : asOf;
   renderChrome();
   window.scrollTo(0, 0);

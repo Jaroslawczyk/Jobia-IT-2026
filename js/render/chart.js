@@ -9,7 +9,9 @@
      • точки-маркеры — опубликованные данные; остальное — оценка и прогноз (см. легенду);
      • окно по датам: кнопки 6 мес / 1 год / 3 года / 5 лет / 2020–26 / прогноз / всё,
        колесо мыши — масштаб, перетаскивание — сдвиг, ползунок-навигатор внизу.
-   opts — { note: пояснение под графиком (HTML), label: подпись для скринридера }.
+   opts — { note: пояснение под графиком (HTML), label: подпись для скринридера,
+            view: объект, в котором окно дат переживает пересоздание графика }.
+   S.payOnly — показывать линию зарплат только этого уровня (0/1/2).
    Вход для рядов: histEntMarket / histEntRole / histEntTech (внизу файла).
    ============================================================= */
 
@@ -26,6 +28,7 @@ function mountChart(el, build, opts) {
     : Object.assign({}, s, { color: CH_CAT_COLORS[s.cat] || C.dim, label: catName(s.cat) }));
   stacks = mkStacks(); byLv = S.stacks[0].lv != null;
   const st = { a: 0, b: last, vac: true, pay: true, sk: stacks.map(() => true), pk: [true, true, true], hover: null, preset: "all" };
+  if (opts.view && opts.view.b != null) Object.assign(st, { a: opts.view.a, b: opts.view.b, preset: opts.view.preset });
   const PRESETS = [["6m", "ch_6m", [now - 5, now]], ["1y", "ch_1y", [now - 11, now]], ["3y", "ch_3y", [now - 35, now]],
     ["5y", "ch_5y", [now - 59, now]], ["hist", "ch_hist", [0, now]], ["fc", "ch_fc_r", [now - 11, last]], ["all", "ch_all", [0, last]]];
   const W0 = () => Math.max(300, Math.min(el.clientWidth || 760, 1100));
@@ -41,7 +44,7 @@ function mountChart(el, build, opts) {
   const short = v => v >= 1000 ? (Math.round(v / 100) / 10).toLocaleString(state.lang) + "k" : v < 10 ? String(Math.round(v * 10) / 10) : String(Math.round(v));
   const rate = () => (typeof curObj === "function" ? curObj().rate || 1 : 1);
   /* линия зарплат уровня k показывается: в режиме «уровни» — вместе со стопкой того же уровня */
-  const payOn = k => st.pay && (byLv ? st.sk[stacks.findIndex(s => s.lv === k)] : st.pk[k]);
+  const payOn = k => st.pay && (S.payOnly == null || S.payOnly === k) && (byLv ? st.sk[stacks.findIndex(s => s.lv === k)] : st.pk[k]);
   const stackTop = i => stacks.reduce((s, x, j) => s + (st.sk[j] ? x.data[i] : 0), 0);
   const fcRatio = i => (i > now && S.total[i] ? [S.lo[i] / S.total[i], S.hi[i] / S.total[i]] : [1, 1]);
 
@@ -125,7 +128,7 @@ function mountChart(el, build, opts) {
   const legend = () => `<div class="ch-legend">${chip("vac", t("ch_vac"), "#E8F0FC", st.vac)}` +
     stacks.map((s, j) => chip("s" + j, esc(s.label), s.color, st.sk[j])).join("") +
     chip("pay", t("ch_pay"), "#FFC65C", st.pay, true) +
-    (byLv ? "" : CH_LV.map((l, k) => chip("p" + k, t("ch_" + l.k), l.color, st.pk[k], true)).join("")) + `</div>`;
+    (byLv || S.payOnly != null ? "" : CH_LV.map((l, k) => chip("p" + k, t("ch_" + l.k), l.color, st.pk[k], true)).join("")) + `</div>`;
   const modeHtml = () => `<div class="ch-mode" role="group"><span>${t("fc_mode")}:</span>` +
     [["base", "fc_base"], ["soft", "fc_soft"], ["hard", "fc_hard"]].map(([v, k]) => `<button type="button" class="ch-pre ${S.mode === v ? "on" : ""} fm-${v}" data-fm="${v}">${t(k)}</button>`).join("") + `</div>`;
   const presetsHtml = () => `<div class="ch-presets" role="group">` + PRESETS.map(([id, key]) => `<button type="button" class="ch-pre ${st.preset === id ? "on" : ""}" data-pre="${id}">${t(key)}</button>`).join("") +
@@ -142,7 +145,9 @@ function mountChart(el, build, opts) {
     a = Math.round(a); b = Math.round(b);
     if (b - a < 5) { const c = (a + b) / 2; a = Math.round(c - 2.5); b = a + 5; }
     if (a < 0) { b -= a; a = 0; } if (b > last) { a -= b - last; b = last; }
-    st.a = Math.max(0, a); st.b = Math.min(last, b); st.preset = pre || null; st.hover = null; render();
+    st.a = Math.max(0, a); st.b = Math.min(last, b); st.preset = pre || null; st.hover = null;
+    if (opts.view) Object.assign(opts.view, { a: st.a, b: st.b, preset: st.preset });
+    render();
   }
   const localX = (svg, clientX) => { const r = svg.getBoundingClientRect(); return (clientX - r.left) * (svg.viewBox.baseVal.width / r.width); };
   const idxAt = (svg, clientX) => { const a = Math.round(st.a), b = Math.round(st.b); return clamp(a + Math.floor((localX(svg, clientX) - ml) / (+svg.dataset.pw / (b - a + 1))), a, b); };
@@ -225,14 +230,22 @@ function mountChart(el, build, opts) {
 const histReg = () => (state.region === "waw" ? "waw" : "pl");
 const histPay = (vals, kk) => vals.map((v, i) => (v ? (histReg() === "waw" ? Math.round(v * WAW_K[kk[i]][0] / 10) * 10 : v) : null));
 const histRegIdx = () => (histReg() === "waw" ? 1 : 0);
-function histEntMarket() {
-  const lv = VAC.levels && VAC.levels.total;
+/* город графика рынка → вилки: коэффициент Варшавы есть только у Варшавы, остальные города — медианы по Польше */
+const cityLevels = city => [0, 1, 2].map(k => cityVac(city, null, k).slice(0, -1).reduce((s, x) => s + x, 0));
+function histEntMarket(city) {
+  city = city || (histReg() === "waw" ? "waw" : "all");
+  const all = cityVac(city, null, null), lv = cityLevels(city);
   /* рынок в целом: ставка ИИ-сценария — средневзвешенная по направлениям (веса — вакансии) */
-  const mix = ROLES.map(r => { const v = VAC.roles[r.id]; return [v ? v[histReg()].reduce((s, x) => s + x, 0) : 0, roleAiRate(r)]; });
-  return { aiMix: mix, n30: VAC.last30.total[histRegIdx()], real: VAC.total[histReg()], payNow: histReg() === "waw" ? HIST.pay[HIST.pay.length - 1].v.map((v, i) => Math.round(v * WAW_K[["jun", "mid", "sen"][i]][0] / 10) * 10) : null, lvl: lv, trend: false };
+  const mix = ROLES.map(r => [cityVac(city, r.id, null).slice(0, -1).reduce((s, x) => s + x, 0), roleAiRate(r)]);
+  return { aiMix: mix, n30: all[all.length - 1], real: all.slice(0, -1), payNow: city === "waw" ? HIST.pay[HIST.pay.length - 1].v.map((v, i) => Math.round(v * WAW_K[["jun", "mid", "sen"][i]][0] / 10) * 10) : null, lvl: lv, trend: false };
 }
 const roleAiRate = r => (AIFC.roles[r.id] ? AIFC.roles[r.id].r : (3 - (r.ai ? r.ai.lvl : 3)) * 3);
-function histEntRole(r) {
+/* city, lk — только для графика рынка: направление в выбранном городе и на одном уровне */
+function histEntRole(r, city, lk) {
+  if (city) {
+    const a = cityVac(city, r.id, lk);
+    return { n30: a[a.length - 1], real: a.slice(0, -1), id: r.id, aiRate: roleAiRate(r), lvl: VAC.levels.roles[r.id], lk };
+  }
   const v = VAC.roles[r.id], l30 = VAC.last30.roles[r.id];
   return { n30: l30 ? l30[histRegIdx()] : 0, real: v ? v[histReg()] : null, id: r.id, aiRate: roleAiRate(r), lvl: VAC.levels && VAC.levels.roles[r.id],
     payNow: histPay(["jun", "mid", "sen"].map(k => (r.pl[k] && r.pl[k][0]) || null), ["jun", "mid", "sen"]) };

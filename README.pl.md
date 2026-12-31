@@ -57,7 +57,7 @@ po sześć zapytań równolegle.
 Trzeci tryb pokazuje **każdą ofertę** (15 088 bez duplikatów) z linkiem do jej strony na
 jobhunt.pl, dzięki czemu liczby na kartach można sprawdzić. Filtry: ścieżka, data publikacji
 (szybkie okresy 7 dni / 30 dni / ten miesiąc / 3 miesiące / całość lub własne daty od–do),
-miasto (Warszawa / zdalnie / inne), poziom oraz wyszukiwanie po tytule, firmie i mieście;
+miasto (Warszawa / zdalnie / Kraków … / inne), poziom oraz wyszukiwanie po tytule, firmie i mieście;
 sortowanie wg daty lub firmy. Lista wczytuje się leniwie z `js/data/offers.js` (ok. 2 MB,
 ≈ 0,5 MB w sieci po kompresji) dopiero po otwarciu trybu. Z karty roli przycisk „Wszystkie
 oferty” lub kliknięcie plakietki „PL N ofert” otwiera listę tej roli z tym samym okresem.
@@ -79,13 +79,21 @@ roku, dlatego każdy punkt jest oznaczony w `js/data/history.js`: `src` — opub
 szacunek autora, `fc` — prognoza. Dla roli kształt krzywej wynika z rynku, a udział roli jest
 stały (poza AI/ML, frontendem i PM, gdzie opublikowano zmianę); skala jest powiązana z naszymi danymi (w bieżącym miesiącu krzywa daje tyle ofert, ile opublikowano w ostatnich 30 dniach; grudzień to fakt na 29.12 i zgadza się z listą ofert). W podpowiedzi „na liście ofert za miesiąc” to, co jest jeszcze aktywne dla tego miesiąca (starsze ogłoszenia zniknęły); kliknięcie słupka otwiera listę za ten miesiąc.
 
+**Trzy widoki wykresu rynku:** wg poziomu, wg obszaru oraz „Obszary wg poziomu” — wybierasz
+junior / middle / senior i widzisz grupy ról tylko w tym poziomie, a niżej ranking konkretnych
+kierunków z ostatnich 30 dni. **Filtr miast** (wszystkie, Warszawa, zdalnie, Kraków, Wrocław,
+Trójmiasto i inne) działa we wszystkich widokach. Dane: `js/data/cities.js` (GENEROWANE przez
+`tools/vacancies/cities.py` z `offers.js`); lista ofert używa tych samych miast. Historii dla miast
+nikt nie publikuje: rzeczywiste są liczby z listy ofert, a kształt krzywej jest ogólnopolski.
+
 **Prognoza ma trzy tryby.** „Wg obecnych danych” (trzy scenariusze wzrostu, bez korekty o AI);
 „umiarkowane AI” (wariant łagodny: asystenci przyspieszają pracę i przejmują część rutyny,
 rekrutacja się nie załamuje) oraz „silne AI” (pesymistyczny dla ofert we wszystkich zawodach:
 agenci i narzędzia rozwijają się bardzo szybko, rekrutacja kurczy się wszędzie, juniorzy
 prawie znikają). Oba tryby AI (`AIFC.modes` w `history.js`) używają dla każdej roli i ponad 40
 technologii rocznej stawki odchylenia w % z uzasadnieniem oraz przesunięcia udziałów poziomów
-i widełek. To scenariusze autora, a nie wyliczenia z danych.
+i widełek. To scenariusze autora, a nie wyliczenia z danych. Na czym się opierają (nowe
+modele, zamknięte AI w firmach, dane o rekrutacji) — lista `AIEV` w `history.js`, widoczna pod wykresem rynku.
 
 Zakładka roli pokazuje też, jak zmieniały się wymagania w latach 2020 → 2027
 (`js/data/requirements.js`; to przegląd autorski, etap 2027+ to prognoza).
@@ -139,6 +147,7 @@ js/
     roles.js               — ROLES: 39 ścieżek
     vacancies.js           — VAC: oferty bez duplikatów wg miesięcy (GENEROWANY, patrz wyżej)
     offers.js              — OFFERS: pełna lista ofert (GENEROWANY, ładowany leniwie)
+    cities.js              — CITYVAC: miasto × rola × poziom (GENEROWANY)
     history.js             — HIST: opublikowane punkty i szacunki 2020–2026, scenariusze
                              prognozy do 2030; AIFC — scenariusz „z perspektywą AI”
     requirements.js        — REQ: jak zmieniały się wymagania, 2020 → 2027
@@ -190,6 +199,7 @@ js/i18n/                   — pozostałe języki, ładowane LENIWIE po wybraniu
 tools/vacancies/           — odświeżanie danych o ofertach (strona ich nie wczytuje)
   crawl.py                 — sitemap → strony ofert → JSON-LD
   classify.py              — tytuł oferty → rola w atlasie
+  cities.py                — js/data/cities.js z offers.js (wywoływane przez build.py)
   build.py                 — scalanie duplikatów, agregacja, js/data/vacancies.js
   apply_shares.py          — przelicza pl.share / pl.waw w roles.js
 ```

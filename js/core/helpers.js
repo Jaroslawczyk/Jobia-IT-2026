@@ -37,6 +37,18 @@ const periodLabel=p=>{const m=VAC.months,n=m.length;
   return p==="m"?`${t("p_m")} (${monthName(m[n-1],true)})`:p==="3"?`${t("p_3")} (${monthName(m[n-3])}–${monthName(m[n-1])})`:`${t("p_6")}`;};
 // lvl: "jun" | "mid" | "sen", i: 0 = UoP, 1 = B2B
 const wawPay=(r,lvl,i)=>{const v=r.pl[lvl]&&r.pl[lvl][i];return v==null?null:Math.round(v*WAW_K[lvl][i]/50)*50;};
+/* город: id из CITYVAC.cities, "all" или "other" → подпись */
+const cityName=id=>{
+  if(id==="all")return t("mk_city_all"); if(id==="remote")return t("of_remote"); if(id==="other")return t("mk_city_other"); if(id==="waw")return t("waw");
+  const c=CITYVAC.cities.find(x=>x.id===id); return c?(state.lang==="ru"?c.ru:c.n):id;};
+const CITY_IDS=["all"].concat(CITYVAC.cities.map(c=>c.id),"other");
+/* вакансии в городе по месяцам (VAC.months) + последним числом «за 30 дней»;
+   roleId — направление или null (все), lv — 0/1/2 или null (все, включая «не указан») */
+function cityVac(city,roleId,lv){
+  const out=CITYVAC.months.map(()=>0).concat(0), by=CITYVAC.by[city]||{};
+  for(const id of roleId?[roleId]:Object.keys(by)) (by[id]||[]).forEach((a,k)=>{
+    if(a&&(lv==null||k===lv)) a.forEach((v,i)=>{out[i]+=v;});});
+  return out;}
 /* диапазоны для фильтров: [id, от, до) */
 const PERIOD_RANGES={
   m:{vsum:[["1",0,500],["2",500,1500],["3",1500,2500],["4",2500,Infinity]],vavg:[["1",0,200],["2",200,400],["3",400,600],["4",600,Infinity]]},

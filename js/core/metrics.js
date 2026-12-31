@@ -31,6 +31,9 @@ const money = pln => {
   return n.toLocaleString("ru-RU") + " " + c.sym;
 };
 
+/* диапазон с одним знаком валюты: «14 000–19 750 zł» */
+const moneyRange = (a, b) => money(a).replace(" " + curObj().sym, "") + "–" + money(b);
+
 /* ---------- время изучения ---------- */
 
 // один пункт стека: сколько недель «с нуля» и «со сменой стека»

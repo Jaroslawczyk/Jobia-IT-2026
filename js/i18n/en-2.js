@@ -273,7 +273,7 @@
   add("devops", {
     passive: ["\"Works on my machine\" is a personal insult", "Automates a 3-hour task in 3 days"],
     ult: "Kubernetes + Terraform + cloud + understanding infrastructure cost",
-    plYoy: "2025: +6.7% UoP, +4.0% B2B. 2026: mid 20–24k, senior 24–30k zł, B2B median range 23,520–27,720 zł (JobHunt); No Fluff Jobs — 7.8% of postings",
+    plYoy: "2025: +6.7% UoP, +4.0% B2B. 2026: mid 20–24k, senior 24–30k zł, B2B median range 23,520–28,350 zł (JobHunt); No Fluff Jobs — 7.8% of postings",
     plNote: "No Fluff Jobs: 7.8% of all postings, the upper B2B median — 28,560 zł",
     eu: "Cloud and DevOps are consistently among Europe's best-paid roles; a lot of remote contracts covering the whole EU.",
     world: "US: average $165,000 (Stack Overflow 2025, +13.8% in a year); cloud engineers — $189,000.",
@@ -372,7 +372,7 @@
   add("cloud", {
     passive: ["Looks at the billing dashboard more often than at email"],
     ult: "AWS/Azure Professional + Terraform + FinOps",
-    plYoy: "2025: +6.7% UoP, +4.0% B2B (DevOps). 2026: AWS median range 23,520–28,560 zł (JobHunt); Antal: cloud architects 25–30k, network & cloud managers 31–39k zł",
+    plYoy: "2025: +6.7% UoP, +4.0% B2B (DevOps). 2026: AWS median range 23,520–29,000 zł (JobHunt); Antal: cloud architects 25–30k, network & cloud managers 31–39k zł",
     plNote: "There's no separate category. The table uses DevOps figures; cloud architects are closer to the Architecture category (average 20,264 zł UoP)",
     eu: "One of the most in-demand profiles in the EU; a lot of roles with full remote work inside the EU.",
     world: "US: average cloud engineer $189,000 (Stack Overflow 2025) — above backend and DevOps.",

@@ -44,6 +44,9 @@ def one(u):
             m=re.search(r'\\"exp\\":\\"([^"\\]+)\\"',h); rec["level"]=m.group(1).lower() if m else None
             # режим работы: remote / hybrid / office
             m=re.search(r'data-mode="([^"]+)"',h); rec["mode"]=m.group(1) if m else None
+            # договор, к которому относится вилка (b2b / permanent …); anomaly — портал считает вилку сомнительной
+            m=re.search(r'\\"contract_type\\":\\"([a-z0-9_]+)',h); rec["contract"]=m.group(1) if m else None
+            rec["anomaly"]=bool(re.search(r'\\"salary_anomaly\\":(?!null|false)',h))
             rec["status"]="Aktywna" if "Oferta aktywna" in h else "Nieaktywna"
             with lock: out.write(json.dumps(rec,ensure_ascii=False)+"\n"); cnt[0]+=1
             return

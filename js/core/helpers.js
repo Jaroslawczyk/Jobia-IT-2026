@@ -8,7 +8,8 @@
    cut      — аккуратно обрезать длинный текст по границе предложения.
    plCount / wawCount — число вакансий направления без дублей за выбранный
                         период (state.period) — из js/data/vacancies.js (VAC).
-   wawPay   — вилка для Варшавы: польская × коэффициент WAW_K.
+   wawPay   — вилка для Варшавы: медиана варшавских объявлений (PAY), а если их мало —
+              польская × коэффициент WAW_K; wawReal — ячейка PAY с настоящими данными или null.
    senior / junior   — быстрый доступ к зарплате для сортировки.
    ============================================================= */
 
@@ -17,7 +18,7 @@ const $ = id => document.getElementById(id);
 const on = (id, ev, fn) => { const el = $(id); if (el) el.addEventListener(ev, fn); };
 const fmt = n => n == null ? "—" : Math.round(n).toLocaleString("ru-RU");
 const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-const srcLabel={jjit:{t:"justjoin.it 2026",c:C.lime},nfj:{t:"No Fluff Jobs 2025/26",c:C.lime},
+const srcLabel={jh:{t:"JobHunt "+PAY.asOf.split("-").reverse().join("."),c:C.lime},jjit:{t:"justjoin.it 2026",c:C.lime},nfj:{t:"No Fluff Jobs 2025/26",c:C.lime},
   proxy:{t:"по смежной категории",c:C.amber},est:{t:"рыночная оценка",c:"#FF9A6C"}};
 const meter=(v,color,max)=>{max=max||5;let h='<span class="meter">';
   for(let i=0;i<max;i++)h+=i<v?`<i style="background:${color};box-shadow:0 0 8px ${color}99"></i>`:"<i></i>";return h+"</span>";};
@@ -36,7 +37,8 @@ const monthName=(ym,withYear)=>{try{const d=new Date(ym+"-15T12:00:00Z");
 const periodLabel=p=>{const m=VAC.months,n=m.length;
   return p==="m"?`${t("p_m")} (${monthName(m[n-1],true)})`:p==="3"?`${t("p_3")} (${monthName(m[n-3])}–${monthName(m[n-1])})`:`${t("p_6")}`;};
 // lvl: "jun" | "mid" | "sen", i: 0 = UoP, 1 = B2B
-const wawPay=(r,lvl,i)=>{const v=r.pl[lvl]&&r.pl[lvl][i];return v==null?null:Math.round(v*WAW_K[lvl][i]/50)*50;};
+const wawReal=(r,lvl,i)=>{const p=PAY.roles[r.id];return (p&&p.waw[lvl][i])||null;};
+const wawPay=(r,lvl,i)=>{const real=wawReal(r,lvl,i);if(real)return real[0];const v=r.pl[lvl]&&r.pl[lvl][i];return v==null?null:Math.round(v*WAW_K[lvl][i]/50)*50;};
 /* город: id из CITYVAC.cities, "all" или "other" → подпись */
 const cityName=id=>{
   if(id==="all")return t("mk_city_all"); if(id==="remote")return t("of_remote"); if(id==="other")return t("mk_city_other"); if(id==="waw")return t("waw");

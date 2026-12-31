@@ -16,6 +16,7 @@ import sys, os, re, json, unicodedata, collections, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classify import classify
 from cities import build as build_cities
+from pay import build as build_pay
 
 src, asof = sys.argv[1], datetime.date.fromisoformat(sys.argv[2])
 out = sys.argv[3] if len(sys.argv) > 3 else "js/data/vacancies.js"
@@ -182,5 +183,7 @@ with open(offers_out, "w", encoding="utf8") as f:
             "   ============================================================= */\n")
     f.write("const OFFERS = " + json.dumps(off, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("offers.js:", len(rows), "строк,", os.path.getsize(offers_out) // 1024, "КБ")
+build_pay([(r, role, waw, lv) for r, role, waw, lv in OFFER_ROWS], TECH_RX, asof,
+          os.path.join(os.path.dirname(os.path.abspath(out)), "pay.js"))   # js/data/pay.js — вилки
 build_cities(offers_out)   # js/data/cities.js — город × направление × уровень
 print(json.dumps(stats, indent=1, ensure_ascii=False))

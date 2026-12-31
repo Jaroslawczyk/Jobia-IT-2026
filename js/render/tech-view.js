@@ -5,7 +5,7 @@
    renderTech  — сетка карточек технологий. Фильтры: тип, поиск,
                  группа направлений, куда технология ведёт.
                  Сортировка: по алфавиту / по числу направлений /
-                 по senior-зарплате.
+                 по медиане senior B2B в объявлениях с технологией.
                  В блоке «Куда ведёт» у каждого направления —
                  вилка jun/mid/sen и число вакансий: Польша и Варшава.
    ============================================================= */
@@ -18,9 +18,17 @@ function renderKinds(){
     return `<button class="chip ${on?"on":""}" data-k="${esc(k)}" style="${st}">${k==="all"?t("allKinds"):esc(kindName(k))}<small>${n}</small></button>`;}).join("");
 }
 
-/* лучшая senior-вилка (UoP) среди направлений технологии — для сортировки */
+/* для сортировки: медиана senior на B2B в объявлениях с этой технологией (PAY), без данных — в конец списка */
 function techTopPay(x){
-  return x.r.reduce((m,id)=>{const r=ROLES.find(y=>y.id===id);return r?Math.max(m,senior(r)):m;},0);
+  const p=PAY.techs[x.n]; return p&&p[2]?p[2][0]:0;
+}
+
+/* вилка в объявлениях, где названа технология (все уровни вместе) */
+function techPayHtml(x){
+  const p=PAY.techs[x.n]||[null,null];
+  const one=(c,l)=>c?`<b>${l}</b> ${money(c[1])} – ${money(c[2])} <small>(${fmt(c[3])})</small>`:"";
+  const s=[one(p[1],"B2B"),one(p[0],"UoP")].filter(Boolean).join(" · ");
+  return `<span class="line2 tech-pay"><b>${t("tpay")}:</b> ${s||t("tpay_none")}</span>`;
 }
 
 /* показатели технологии по направлениям, куда она ведёт
@@ -71,6 +79,7 @@ function renderTech(){
       ${techP(x)?`<span class="line2" style="color:${C.lime}">${esc(techP(x))}</span>`:""}
       ${techA(x)?`<span class="line2"><b>${t("h_alt")}:</b> ${esc(techA(x))}</span>`:""}
       ${(st=>`<span class="line2"><b>${t("t_vsum")}:</b> ${fmt(st.sum)} · <b>${t("t_vavg")}:</b> ${fmt(st.avg)} · <b>${t("entryL")}:</b> ${st.entry.toLocaleString(state.lang,{minimumFractionDigits:1,maximumFractionDigits:1})}/5</span>`)(techStats(x))}
+      ${techPayHtml(x)}
       <span class="lbl">${t("h_where")}</span>
       <span class="leads">${x.r.map(id=>{const r=ROLES.find(y=>y.id===id); if(!r) return "";
         const w0=state.region==="waw", lv=k=>w0?wawPay(r,k,0):(r.pl[k]&&r.pl[k][0]);

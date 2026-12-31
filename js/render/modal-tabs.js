@@ -22,28 +22,35 @@ function curFine(){
   return `<div class="fine">${t("curNote")} ${esc(CURRENCY.updated)} · 1 PLN ≈ ${curObj().rate} ${curObj().code}</div>`;
 }
 
+/* под медианой: «нижняя – верхняя · N вилок» мелким шрифтом */
+const payRange=g=>g?`<small class="pay-r">${money(g[0])} – ${money(g[1])} · ${fmt(g[2])} ${t("pay_n")}</small>`:"";
+
 function salaryTable(r){
   const pl=r.pl;
   if(pl.approx) return `<div style="font-size:14px;line-height:1.6">${esc(pl.approx)}</div><div class="fine">${esc(trPlNote(r)||"")}</div>`;
-  const rows=[[t("junior"),pl.jun],[t("mid"),pl.mid],[t("senior"),pl.sen],[t("row_avg"),pl.avg],[t("row_max"),pl.max]];
+  const rows=[[t("junior"),"jun"],[t("mid"),"mid"],[t("senior"),"sen"],[t("row_avg"),"avg"],[t("row_max"),"max"]];
+  const cell=(k,i)=>pl[k]&&pl[k][i]!=null?money(pl[k][i])+(pl.old[k+i]?"*":"")+payRange(pl.rng[k+i]):"—";
+  const hasOld=Object.keys(pl.old).length>0;
   return `<table><tr><th>—</th><th>UoP</th><th>B2B</th></tr>${rows.map((x,i)=>`<tr class="${i>2?"sub":""}">
-    <td>${x[0]}</td><td class="${i>2?"":"u"}">${x[1]&&x[1][0]!=null?money(x[1][0]):"—"}</td>
-    <td class="${i>2?"":"b"}">${x[1]&&x[1][1]!=null?money(x[1][1]):"—"}</td></tr>`).join("")}</table>
-    <div class="fine">${t("fn_salary")}</div>
+    <td>${x[0]}</td><td class="${i>2?"":"u"}">${cell(x[1],0)}</td>
+    <td class="${i>2?"":"b"}">${cell(x[1],1)}</td></tr>`).join("")}</table>
+    <div class="fine">${t("fn_salary")} ${t("pay_how")}</div>
+    ${hasOld?`<div class="fine">${t("pay_old")}</div>`:""}
+    ${pl.approxOld?`<div class="fine">${t("pay_prev")}: ${esc(pl.approxOld)}</div>`:""}
     ${curFine()}
-    ${trPlNote(r)?`<div class="note">${esc(trPlNote(r))}</div>`:""}`;
+    ${hasOld&&trPlNote(r)?`<div class="note">* ${esc(trPlNote(r))}</div>`:""}`;
 }
 const regBlock=(id,title,html)=>`<div class="regbox ${state.region===id?"now":""}"><h5>${title}</h5><div class="t">${html}</div></div>`;
 
 function salaryAll(r){
-  const cell=(k,i)=>{const v=wawPay(r,k,i);return v!=null?"≈ "+money(v):"—";};
+  const cell=(k,i)=>{const v=wawPay(r,k,i),real=wawReal(r,k,i);return v==null?"—":real?money(v)+payRange(real.slice(1)):"≈ "+money(v);};
   const waw=r.pl.approx?`<div>${esc(r.pl.approx)}</div>`:
-    `<table><tr><th>${t("wawEst")}</th><th>UoP</th><th>B2B</th></tr>${[["junior","jun"],["mid","mid"],["senior","sen"]].map(([l,k])=>
+    `<table><tr><th>—</th><th>UoP</th><th>B2B</th></tr>${[["junior","jun"],["mid","mid"],["senior","sen"]].map(([l,k])=>
       `<tr><td>${t(l)}</td><td class="u">${cell(k,0)}</td><td class="b">${cell(k,1)}</td></tr>`).join("")}</table>`;
   const anchor=trWawPay(r);
   return regBlock("pl",t("pl"),salaryTable(r))
    +regBlock("waw",t("waw"),waw+(anchor?`<div class="note">${esc(anchor)}</div>`:"")
-      +`<div class="fine">${t("fn_waw_pay")}</div><div class="fine">${esc(trExtra(r,"wawNote")||"")}</div>`)
+      +`<div class="fine">${t("pay_waw")} ${t("fn_waw_pay")}</div><div class="fine">${esc(trExtra(r,"wawNote")||"")}</div>`)
    +regBlock("eu",t("eu"),esc(trExtra(r,"euPay"))+`<div class="fine">${t("fn_eu_pay")}</div>`)
    +regBlock("world",t("world"),esc(trExtra(r,"usPay"))+`<div class="fine">${t("fn_world_pay")}</div>`);
 }

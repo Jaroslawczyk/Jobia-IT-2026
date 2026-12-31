@@ -14,7 +14,7 @@ function renderTechModal(x){
           <h2 style="text-shadow:0 0 14px ${C.amber}88">${esc(x.n)}</h2>
           <div style="color:var(--dim);font-size:13px;margin-top:6px">${esc(techW(x))}</div></div>
         <button class="close" id="closeBtn" aria-label="${t("close")}">✕</button></div></div>
-    <div class="body"><div class="box" style="margin-bottom:14px"><div id="techChart"></div></div>
+    <div class="body">${techPayHtml(x)}<div class="fine" style="margin-bottom:10px">${t("tpay_how")}</div><div class="box" style="margin-bottom:14px"><div id="techChart"></div></div>
       <div class="grp"><b style="color:${C.amber}">${t("h_where")}</b><span></span></div>
       <div class="techs">${lead.map(r=>`<button class="rolechip" data-role="${esc(r.id)}">${esc(tr(r,"name"))}</button>`).join("")}</div></div>`;
   $("ov").classList.add("on"); document.body.style.overflow="hidden";

@@ -445,7 +445,7 @@
   add("go", {
     passive: ["`if err != nil` haunts my dreams"],
     ult: "Go + Kubernetes + distributed systems — the scarcest combination in Poland",
-    plYoy: "2025: +35.7% UoP — an industry record. 2026: median range 23,520–29,675 zł, B2B up to 30,000 zł; Kraków pays the most — average upper band 33,195 zł, Warsaw ≈31k (JobHunt)",
+    plYoy: "2025: +35.7% UoP — an industry record. 2026: median range 23,520–30,000 zł, B2B up to 30,000 zł; Kraków pays the most — average upper band 33,320 zł, Warsaw ≈31k (JobHunt)",
     plNote: "There are almost no junior postings: the language is taken up after experience on another stack. The B2B average is for 2024; justjoin.it doesn't publish it for 2025",
     eu: "Infrastructure and cloud companies in Western Europe pay above the average engineering level.",
     world: "Go is consistently in the upper part of language pay rankings, especially at cloud-native companies.",

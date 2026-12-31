@@ -32,9 +32,13 @@
              (пессимистичный для вакансий; AIFC.modes); localStorage
    mode    — roles / tech / offers (полный список вакансий)
    oRole / oQ / oFrom / oTo / oCity / oLevel / oSort / oShown — фильтры списка вакансий:
-             направление, поиск, даты «с» и «по» (ГГГГ-ММ-ДД), город (all / waw / remote / other),
+             направление, поиск, даты «с» и «по» (ГГГГ-ММ-ДД), город (all / other / id из CITYVAC.cities),
              уровень, сортировка (new / old / co), сколько строк показано
-   mkMode  — график рынка: lv — стопка по уровням, cat — по группам направлений
+   mkMode  — график рынка: lv — стопка по уровням, cat — по группам направлений,
+             lvcat — группы направлений внутри одного уровня (mkLevel)
+   mkLevel — уровень для вида lvcat: 0 junior / 1 middle / 2 senior
+   mkCity  — город для графика рынка: all / other / id из CITYVAC.cities; при смене региона
+             сбрасывается на город региона
    open    — id открытой карточки направления (или null)
    tab     — активная вкладка в модальном окне
 
@@ -65,6 +69,8 @@ let state = {
   tNRoles: "all",
   tEntry: "all",
   mkMode: "lv",
+  mkLevel: 0,
+  mkCity: "all",
   fcMode: (() => { try { const m = localStorage.getItem("jobia.fcMode"); return m === "hard" ? "hard" : m === "soft" || m === "ai" ? "soft" : "base"; } catch (e) { return "base"; } })(),
   oRole: "all", oQ: "", oFrom: "", oTo: "", oCity: "all", oLevel: "all", oSort: "new", oShown: 100,
   open: null,

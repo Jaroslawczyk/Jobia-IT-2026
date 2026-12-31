@@ -15,6 +15,7 @@
 import sys, os, re, json, unicodedata, collections, datetime
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from classify import classify
+from cities import build as build_cities
 
 src, asof = sys.argv[1], datetime.date.fromisoformat(sys.argv[2])
 out = sys.argv[3] if len(sys.argv) > 3 else "js/data/vacancies.js"
@@ -165,7 +166,8 @@ rows = []
 for r, role, waw, lv in sorted(OFFER_ROWS, key=lambda x: (x[0]["_d"], x[0]["title"]), reverse=True):
     rows.append([(r["_d"] - since).days, roles_idx.index(role), intern(companies, (r.get("company") or "").strip()),
                  intern(cities, (r.get("city") or "").strip()), -1 if lv is None else lv, int(waw),
-                 r["title"].strip(), r["url"].rsplit("/", 1)[-1], r.get("_dups", 0)])
+                 r["title"].strip(), r["url"].rsplit("/", 1)[-1], r.get("_dups", 0),
+                 {"office": 0, "hybrid": 1, "remote": 2}.get(r.get("mode"), -1)])
 off = {"asOf": asof.isoformat(), "since": since.isoformat(), "roles": roles_idx,
        "companies": list(companies), "cities": list(cities), "rows": rows}
 with open(offers_out, "w", encoding="utf8") as f:
@@ -175,8 +177,10 @@ with open(offers_out, "w", encoding="utf8") as f:
             "   при открытии режима «Вакансии».\n"
             "   rows[i] = [дней от since, индекс в roles, индекс в companies, индекс в cities,\n"
             "              уровень (0 junior / 1 mid / 2 senior / -1 нет), в Варшаве (0/1),\n"
-            "              название, slug на jobhunt.pl/oferta/, склеено дублей]; сначала новые.\n"
+            "              название, slug на jobhunt.pl/oferta/, склеено дублей,\n"
+            "              режим работы (0 офис / 1 гибрид / 2 удалённо / -1 нет)]; сначала новые.\n"
             "   ============================================================= */\n")
     f.write("const OFFERS = " + json.dumps(off, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("offers.js:", len(rows), "строк,", os.path.getsize(offers_out) // 1024, "КБ")
+build_cities(offers_out)   # js/data/cities.js — город × направление × уровень
 print(json.dumps(stats, indent=1, ensure_ascii=False))

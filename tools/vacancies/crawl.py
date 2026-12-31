@@ -42,6 +42,8 @@ def one(u):
                     if len(its)>1: rec["bc"]=its[1].get("name")
             # уровень и статус: с декабря 2026 их нет в JSON-LD, берём из данных страницы
             m=re.search(r'\\"exp\\":\\"([^"\\]+)\\"',h); rec["level"]=m.group(1).lower() if m else None
+            # режим работы: remote / hybrid / office
+            m=re.search(r'data-mode="([^"]+)"',h); rec["mode"]=m.group(1) if m else None
             rec["status"]="Aktywna" if "Oferta aktywna" in h else "Nieaktywna"
             with lock: out.write(json.dumps(rec,ensure_ascii=False)+"\n"); cnt[0]+=1
             return

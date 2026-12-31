@@ -54,7 +54,7 @@ renderAll();
 on("lang","change",e=>applyLang(e.target.value));
 on("modes","click",e=>{const b=e.target.closest("[data-m]");if(!b)return;state.mode=b.dataset.m;renderChrome();});
 on("regions","click",e=>{const b=e.target.closest("[data-r]");if(!b)return;
-  state.region=b.dataset.r;renderRegions();renderMarkBtns();renderGrid();renderTech();if(state.open)renderModal();});
+  state.region=b.dataset.r;state.mkCity=state.region==="waw"?"waw":"all";renderRegions();renderMarkBtns();renderGrid();renderTech();if(state.open)renderModal();});
 on("cats","click",e=>{const b=e.target.closest("[data-c]");if(!b)return;state.cat=b.dataset.c;renderCats();renderGrid();});
 on("kinds","click",e=>{const b=e.target.closest("[data-k]");if(!b)return;state.kind=b.dataset.k;renderKinds();renderTech();});
 on("q","input",e=>{state.q=e.target.value;renderGrid();});
@@ -69,7 +69,13 @@ on("flearn","change",e=>{state.fLearn=e.target.value;renderGrid();});
 on("fvac","change",e=>{state.fVac=e.target.value;renderGrid();});
 /* период вакансий (этот месяц / 3 месяца / весь срез): общий для обоих режимов и карточки */
 function onPeriod(e){state.period=e.target.value;savePeriod();renderChrome();renderGrid();renderTech();if(state.open)renderModal();}
-on("marketChart","click",e=>{const b=e.target.closest("[data-mk]");if(!b)return;state.mkMode=b.dataset.mk;renderMarketChart();});
+on("marketChart","click",e=>{const b=e.target.closest("[data-mk],[data-mklv],[data-mkcity],[data-mkrole]");if(!b)return;const d=b.dataset;
+  if(d.mkrole){openOffers30(d.mkrole,state.mkCity,state.mkLevel);return;}
+  if(d.mk)state.mkMode=d.mk;else if(d.mklv)state.mkLevel=+d.mklv;else state.mkCity=d.mkcity;
+  renderMarketChart();
+  /* кнопки перерисованы — вернуть фокус на ту же, чтобы работала клавиатура */
+  const sel=d.mk?`[data-mk="${d.mk}"]`:d.mklv?`[data-mklv="${d.mklv}"]`:`[data-mkcity="${d.mkcity}"]`;
+  const f=$("marketChart").querySelector(sel);if(f)f.focus({preventScroll:true});});
 on("fperiod","change",onPeriod);
 on("tperiod","change",onPeriod);
 on("fntech","change",e=>{state.fNTech=e.target.value;renderGrid();});

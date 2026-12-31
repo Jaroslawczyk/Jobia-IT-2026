@@ -39,7 +39,7 @@ mkdir -p /tmp/jh && cd /tmp/jh
 curl -sLO https://jobhunt.pl/sitemap/2.xml && curl -sLO https://jobhunt.pl/sitemap/3.xml   # → jh2.xml / jh3.xml
 mv 2.xml jh2.xml; mv 3.xml jh3.xml
 python3 -I <repo>/tools/vacancies/crawl.py /tmp/jh /tmp/jh/offers.jsonl      # ≈ 40 minut, można przerwać
-python3 -I <repo>/tools/vacancies/build.py /tmp/jh/offers.jsonl 2026-12-29 <repo>/js/data/vacancies.js
+python3 -I <repo>/tools/vacancies/build.py /tmp/jh/offers.jsonl 2026-12-31 <repo>/js/data/vacancies.js
 python3 -I <repo>/tools/vacancies/apply_shares.py                            # udziały ról i Warszawy
 ```
 
@@ -54,7 +54,7 @@ po sześć zapytań równolegle.
 
 ## Tryb „Oferty” — pełna lista
 
-Trzeci tryb pokazuje **każdą ofertę** (15 088 bez duplikatów) z linkiem do jej strony na
+Trzeci tryb pokazuje **każdą ofertę** (15 394 bez duplikatów) z linkiem do jej strony na
 jobhunt.pl, dzięki czemu liczby na kartach można sprawdzić. Filtry: ścieżka, data publikacji
 (szybkie okresy 7 dni / 30 dni / ten miesiąc / 3 miesiące / całość lub własne daty od–do),
 miasto (Warszawa / zdalnie / Kraków … / inne), poziom oraz wyszukiwanie po tytule, firmie i mieście;
@@ -77,7 +77,7 @@ i oznacza każdy miesiąc jako *opublikowane / szacunek / prognoza*.
 roku, dlatego każdy punkt jest oznaczony w `js/data/history.js`: `src` — opublikowana liczba
 (roczne sumy justjoin.it 2021–2025, mediany widełek z 2023 i 2025, udziały poziomów), `est` —
 szacunek autora, `fc` — prognoza. Dla roli kształt krzywej wynika z rynku, a udział roli jest
-stały (poza AI/ML, frontendem i PM, gdzie opublikowano zmianę); skala jest powiązana z naszymi danymi (w bieżącym miesiącu krzywa daje tyle ofert, ile opublikowano w ostatnich 30 dniach; grudzień to fakt na 29.12 i zgadza się z listą ofert). W podpowiedzi „na liście ofert za miesiąc” to, co jest jeszcze aktywne dla tego miesiąca (starsze ogłoszenia zniknęły); kliknięcie słupka otwiera listę za ten miesiąc.
+stały (poza AI/ML, frontendem i PM, gdzie opublikowano zmianę); skala jest powiązana z naszymi danymi (w bieżącym miesiącu krzywa daje tyle ofert, ile opublikowano w ostatnich 30 dniach; grudzień to fakt na 31.12 i zgadza się z listą ofert). W podpowiedzi „na liście ofert za miesiąc” to, co jest jeszcze aktywne dla tego miesiąca (starsze ogłoszenia zniknęły); kliknięcie słupka otwiera listę za ten miesiąc.
 
 **Trzy widoki wykresu rynku:** wg poziomu, wg obszaru oraz „Obszary wg poziomu” — wybierasz
 junior / middle / senior i widzisz grupy ról tylko w tym poziomie, a niżej ranking konkretnych
@@ -284,6 +284,6 @@ Niewypełnione pola nadal wracają do angielskiego.
   w innych językach pojawia się plakietka.
 - Widełki płacowe wg ról (`pl.jun/mid/sen`) nie były odświeżane: JobHunt nie rozdziela wynagrodzeń
   na UoP i B2B.
-- Następne odświeżenie rynku (dane odświeżono 29.12.2026): przebudować `VAC` (`tools/vacancies`),
+- Następne odświeżenie rynku (dane odświeżono 31.12.2026): przebudować `VAC` (`tools/vacancies`),
   uruchomić `apply_shares.py`, sprawdzić `WAW_K` (config.js), `yoy` w roles.js, fakty w
   regions.js + facts-i18n.js, blok źródeł (sources.js) i punkty w `history.js`.

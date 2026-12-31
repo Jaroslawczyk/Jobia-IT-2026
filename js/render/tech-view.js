@@ -26,7 +26,7 @@ function techTopPay(x){
 /* вилка в объявлениях, где названа технология (все уровни вместе) */
 function techPayHtml(x){
   const p=PAY.techs[x.n]||[null,null];
-  const one=(c,l)=>c?`<b>${l}</b> ${money(c[1])} – ${money(c[2])} <small>(${fmt(c[3])})</small>`:"";
+  const one=(c,l)=>c?`<b>${l}</b> ${moneyRange(c[1],c[2])} <small>(${fmt(c[3])})</small>`:"";
   const s=[one(p[1],"B2B"),one(p[0],"UoP")].filter(Boolean).join(" · ");
   return `<span class="line2 tech-pay"><b>${t("tpay")}:</b> ${s||t("tpay_none")}</span>`;
 }

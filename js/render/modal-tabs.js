@@ -23,7 +23,7 @@ function curFine(){
 }
 
 /* под медианой: «нижняя – верхняя · N вилок» мелким шрифтом */
-const payRange=g=>g?`<small class="pay-r">${money(g[0])} – ${money(g[1])} · ${fmt(g[2])} ${t("pay_n")}</small>`:"";
+const payRange=g=>g?`<small class="pay-r">${moneyRange(g[0],g[1])} · ${fmt(g[2])} ${t("pay_n")}</small>`:"";
 
 function salaryTable(r){
   const pl=r.pl;

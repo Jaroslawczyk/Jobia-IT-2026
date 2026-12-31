@@ -61,10 +61,12 @@ function cardMoney(r){
     if(r.pl.approx) return `<div class="line2">${esc(cut(r.pl.approx,120))}</div>`;
     const waw=state.region==="waw";
     // Варшава: медиана её объявлений, а если их мало — оценка «≈» (см. wawPay)
-    const val=(k,i)=>waw?wawPay(r,k,i):(r.pl[k]&&r.pl[k][i]), est=(k,i)=>waw&&!wawReal(r,k,i)?"≈ ":"";
-    const cell=(lbl,k)=>{const v=val(k,0);return `<div class="lvl"><span>${t(lbl)}</span><b class="u">${v!=null?est(k,0)+money(v):"—"}</b></div>`;};
+    const val=(k,i)=>waw?wawPay(r,k,i):(r.pl[k]&&r.pl[k][i]), est=(k,i)=>waw&&!wawReal(r,k,i)?"≈ ":"", old=(k,i)=>!waw&&r.pl.old[k+i]?"*":"";   // * — прежнее значение за 2025 год
+    // нет ни одной вилки UoP — крупно показываем B2B
+    const main=["jun","mid","sen"].some(k=>val(k,0)!=null)?0:1, alt=1-main;
+    const cell=(lbl,k)=>{const v=val(k,main);return `<div class="lvl"><span>${t(lbl)}</span><b class="${main?"b":"u"}">${v!=null?est(k,main)+money(v)+old(k,main):"—"}</b></div>`;};
     return `<div class="lvls">${cell("junior","jun")}${cell("mid","mid")}${cell("senior","sen")}</div>
-      <div class="line2">UoP · B2B: ${["jun","mid","sen"].map(k=>{const v=val(k,1);return v!=null?est(k,1)+money(v):"—";}).join(" / ")}${r.pl.share!=null?plPart(` · ${r.pl.share}% ${t("share")}`):""}</div>`;
+      <div class="line2" title="${esc(t("pay_old"))}">${main?"B2B":`UoP · B2B: ${["jun","mid","sen"].map(k=>{const v=val(k,alt);return v!=null?est(k,alt)+money(v)+old(k,alt):"—";}).join(" / ")}`}${r.pl.share!=null?plPart(` · ${r.pl.share}% ${t("share")}`):""}</div>`;
   }
   const pay=state.region==="eu"?r.euPay:r.usPay, jobs=state.region==="eu"?r.euJobs:r.usJobs;
   return `<div class="line2" style="color:#C9D7EC">${esc(cut(pay,150))}</div><div class="line2">${esc(cut(jobs,110))}</div>`;

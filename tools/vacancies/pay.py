@@ -10,7 +10,7 @@ js/data/pay.js — вилки по направлениям и технолог�
 import json, os, collections
 from statistics import median
 
-MIN_N = 10
+MIN_N = 15
 CONTRACT = {"permanent": 0, "b2b": 1, "b": 1}      # остальные (zlecenie, any…) не берём: непонятно, брутто это или нетто
 LEVELS = ("jun", "mid", "sen")
 
@@ -55,7 +55,7 @@ def build(rows, tech_rx, asof, out):
         # средняя середина вилки и самая высокая верхняя граница по всем уровням
         roles[rid]["avg"] = [round(sum(a + b for a, b in v) / 2 / len(v) / 10) * 10 if len(v) >= MIN_N else None
                              for v in (allr[rid, 0], allr[rid, 1])]
-        roles[rid]["max"] = [max(b for _, b in v) if len(v) >= MIN_N else None for v in (allr[rid, 0], allr[rid, 1])]
+        roles[rid]["max"] = [int(round(max(b for _, b in v) / 10) * 10) if len(v) >= MIN_N else None for v in (allr[rid, 0], allr[rid, 1])]
         roles[rid]["waw"] = by_level(waw, rid)
     js = {"asOf": asof.isoformat(), "minN": MIN_N, "n": used,
           "market": {k: [cell(mkt[i, c]) for c in (0, 1)] for i, k in enumerate(LEVELS)},

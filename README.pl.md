@@ -47,8 +47,10 @@ python3 -I <repo>/tools/vacancies/apply_shares.py                            # u
 
 `classify.py` zawiera reguły „tytuł oferty → rola w atlasie”; `build.py` wypisuje statystyki
 (ile duplikatów scalono, ile ofert nie pasuje do żadnej roli). `apply_shares.py` przelicza
-`pl.share` i `pl.waw` w `js/data/roles.js` z tych samych danych. Widełki płacowe to osobna
-warstwa (patrz `js/data/roles.js`) i te skrypty ich nie zmieniają. `robots.txt` portalu
+`pl.share` i `pl.waw` w `js/data/roles.js` z tych samych danych. Widełki pochodzą
+z tych samych ofert: `pay.py` (wywoływany z `build.py`) zapisuje `js/data/pay.js` z medianami osobno dla
+UoP i B2B; pola z mniej niż 15 widełkami zachowują wartości z raportów za 2025 rok z `js/data/roles.js`
+i są oznaczone *. `robots.txt` portalu
 zabrania korzystania z jego API, dlatego skrypty używają tylko sitemapy i zwykłych stron,
 po sześć zapytań równolegle.
 
@@ -148,6 +150,7 @@ js/
     vacancies.js           — VAC: oferty bez duplikatów wg miesięcy (GENEROWANY, patrz wyżej)
     offers.js              — OFFERS: pełna lista ofert (GENEROWANY, ładowany leniwie)
     cities.js              — CITYVAC: miasto × rola × poziom (GENEROWANY)
+    pay.js                 — PAY: widełki wg ról i technologii (GENEROWANY przez tools/vacancies/pay.py)
     history.js             — HIST: opublikowane punkty i szacunki 2020–2026, scenariusze
                              prognozy do 2030; AIFC — scenariusz „z perspektywą AI”
     requirements.js        — REQ: jak zmieniały się wymagania, 2020 → 2027
@@ -282,8 +285,6 @@ Niewypełnione pola nadal wracają do angielskiego.
 - Dotłumaczyć `pl` z `cards` do `full` (głębokie sekcje).
 - Oś czasu „wymagań” i uzasadnienia scenariusza „z perspektywą AI” istnieją tylko po rosyjsku;
   w innych językach pojawia się plakietka.
-- Widełki płacowe wg ról (`pl.jun/mid/sen`) nie były odświeżane: JobHunt nie rozdziela wynagrodzeń
-  na UoP i B2B.
 - Następne odświeżenie rynku (dane odświeżono 31.12.2026): przebudować `VAC` (`tools/vacancies`),
   uruchomić `apply_shares.py`, sprawdzić `WAW_K` (config.js), `yoy` w roles.js, fakty w
   regions.js + facts-i18n.js, blok źródeł (sources.js) i punkty w `history.js`.

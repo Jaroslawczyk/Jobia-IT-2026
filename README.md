@@ -131,6 +131,7 @@ css/
     _role-card.css         — card in the grid
     _metrics.css           — openings badge, study time, “where it leads” links, latest openings
     _chart.css             — charts, scenario panel, requirements timeline
+    _section.css           — collapsible sections
     _offers.css            — the “Openings” mode
     _sources.css           — “Sources” block
     _modal.css             — modal window

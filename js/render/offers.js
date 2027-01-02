@@ -24,7 +24,7 @@ function loadOffers(cb) {
   if (_offersState === "loading") return;
   _offersState = "loading";
   const s = document.createElement("script");
-  s.src = "js/data/offers.js?v=20261231c";
+  s.src = "js/data/offers.js?v=20270102a";
   s.onload = () => { _offersState = "ready"; cb(); };
   s.onerror = () => { _offersState = "error"; cb(); };
   document.head.appendChild(s);

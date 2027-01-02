@@ -10,6 +10,8 @@
      • окно по датам: кнопки 6 мес / 1 год / 3 года / 5 лет / 2020–26 / прогноз / всё,
        колесо мыши — масштаб, перетаскивание — сдвиг, ползунок-навигатор внизу.
    opts — { note: пояснение под графиком (HTML), label: подпись для скринридера,
+            sections: true — сам график тоже в сворачиваемой секции, between: HTML между графиком и
+            секциями «сценарий ИИ» и «как посчитано»,
             view: объект, в котором окно дат переживает пересоздание графика }.
    S.payOnly — показывать линию зарплат только этого уровня (0/1/2).
    Вход для рядов: histEntMarket / histEntRole / histEntTech (внизу файла).
@@ -136,7 +138,8 @@ function mountChart(el, build, opts) {
   const keyHtml = () => `<div class="ch-key"><span><i class="ch-k-src"></i>${t("ch_src")}</span><span><i class="ch-k-est"></i>${t("ch_est")}</span><span><i class="ch-k-fc"></i>${t("ch_fc")}</span></div>`;
 
   function render() {
-    el.innerHTML = `<div class="ch">${modeHtml()}${presetsHtml()}<div class="ch-main">${draw()}<div class="ch-tip" hidden></div></div>${drawNav()}${legend()}${keyHtml()}${S.mode !== "base" && opts.aiPanel ? `<div class="ch-ai ${S.mode}">${opts.aiPanel(S.mode)}</div>` : ""}${opts.note ? `<div class="fine ch-note">${typeof opts.note === "function" ? opts.note(S.mode) : opts.note}</div>` : ""}</div>`;
+    const chart = `<div class="ch-in">${modeHtml()}${presetsHtml()}<div class="ch-main">${draw()}<div class="ch-tip" hidden></div></div>${drawNav()}${legend()}${keyHtml()}</div>`;
+    el.innerHTML = `<div class="ch">${opts.sections ? section("chart", t("sec_chart"), "", chart) : chart}${opts.between || ""}${S.mode !== "base" && opts.aiPanel ? section("ai", t("ai_head_" + S.mode), "", opts.aiPanel(S.mode), "ch-ai " + S.mode) : ""}${opts.note ? section("note", t("sec_note"), "", `<div class="fine ch-note">${typeof opts.note === "function" ? opts.note(S.mode) : opts.note}</div>`) : ""}</div>`;
   }
   const redrawMain = () => { const w = el.querySelector(".ch-main"); if (!w) return; const tmp = document.createElement("div"); tmp.innerHTML = draw(); w.querySelector("svg").replaceWith(tmp.firstChild); };
 
@@ -266,7 +269,7 @@ const aiEff = (r, mode) => Math.round(HM.modeRate(r, mode) * 10) / 10;       // 
 const aiLine = (name, r, note) => `<li><b>${esc(name)}</b> <span class="${r >= 0 ? "up" : "down"}">${aiNum(r)}% ${t("ai_yr")}</span>${note && state.lang === "ru" ? `<small>${esc(note)}</small>` : ""}</li>`;
 const aiLevelsLine = mode => { const m = AIFC.modes[mode];
   return `<p>${t("ai_lv")}: junior ${aiNum(m.levelsFc[0])}, mid ${aiNum(m.levelsFc[1])}, senior ${aiNum(m.levelsFc[2])} ${t("ai_pp")}; ${t("ai_pay")}: junior ${aiNum(m.payFc[0])}%, mid ${aiNum(m.payFc[1])}%, senior ${aiNum(m.payFc[2])}% ${t("ai_yr")}.</p>`; };
-const aiHead = mode => `<h5>${t("ai_head_" + mode)}</h5><p>${t("ai_intro_" + mode)}</p>`;
+const aiHead = mode => `<p>${t("ai_intro_" + mode)}</p>`;
 /* в пессимистичном режиме растущих почти нет: вместо «растут» показываем тех, кто держится лучше всех */
 const aiTitles = (mode, up) => t(up ? (mode === "hard" ? "ai_best_roles" : "ai_up_roles") : (mode === "hard" ? "ai_worst_roles" : "ai_down_roles"));
 const aiTitlesT = (mode, up) => t(up ? (mode === "hard" ? "ai_best_tech" : "ai_up_tech") : (mode === "hard" ? "ai_worst_tech" : "ai_down_tech"));

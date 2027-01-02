@@ -69,7 +69,12 @@ on("flearn","change",e=>{state.fLearn=e.target.value;renderGrid();});
 on("fvac","change",e=>{state.fVac=e.target.value;renderGrid();});
 /* период вакансий (этот месяц / 3 месяца / весь срез): общий для обоих режимов и карточки */
 function onPeriod(e){state.period=e.target.value;savePeriod();renderChrome();renderGrid();renderTech();if(state.open)renderModal();}
-on("marketChart","click",e=>{const b=e.target.closest("[data-mk],[data-mklv],[data-mkcity],[data-mkrole]");if(!b)return;const d=b.dataset;
+/* сворачиваемые секции: запоминаем состояние (toggle не всплывает — слушаем на погружении) */
+document.addEventListener("toggle",e=>{const d=e.target;if(!d.dataset||!d.dataset.sec)return;
+  setSec(d.dataset.sec,d.open);updateSecAll();},true);
+on("marketChart","click",e=>{
+  if(e.target.closest("[data-secall]")){const all=factSecs(),open=!all.some(d=>d.open);all.forEach(d=>{d.open=open;setSec(d.dataset.sec,open);});updateSecAll();return;}
+  const b=e.target.closest("[data-mk],[data-mklv],[data-mkcity],[data-mkrole]");if(!b)return;const d=b.dataset;
   if(d.mkrole){openOffers30(d.mkrole,state.mkCity,state.mkLevel);return;}
   if(d.mk)state.mkMode=d.mk;else if(d.mklv)state.mkLevel=+d.mklv;else state.mkCity=d.mkcity;
   renderMarketChart();

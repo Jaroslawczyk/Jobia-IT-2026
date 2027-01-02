@@ -211,19 +211,15 @@
 
 .ch-ai
 {
-  display: grid;
-  gap: 8px;
-  padding: 12px 14px;
-  border: 1px solid #FF5C9A55;
-  border-radius: 12px;
+  border-color: #FF5C9A55;
   background: #FF5C9A0D;
   font-size: 13px;
   line-height: 1.55;
 }
 
 .ch-ai.soft { border-color: #FFC65C55; background: #FFC65C0D; }
-.ch-ai.soft h5 { color: var(--amber); }
-.ch-ai h5 { margin: 0; color: var(--mag); font-size: 14px; }
+.ch-ai.soft .sec-t b { color: var(--amber); }
+.ch-ai .sec-t b { color: var(--mag); }
 .ch-ai p { margin: 0; font-size: 13px; }
 /* не зависим от правил блока фактов (.facts ul / li): панель живёт внутри него */
 .ch-ai ul,
@@ -245,9 +241,6 @@
 .mk-lv .ch-pre.on { background: var(--on); border-color: var(--on); }
 .mk-city small { opacity: .7; font-size: 11px; font-variant-numeric: tabular-nums; }
 
-.mk-rank { margin-top: 14px; }
-.mk-rank h5 { margin: 0 0 8px; font-size: 13.5px; color: var(--text); }
-.mk-rank h5 small { color: var(--dim); font-weight: 400; }
 .mk-rank-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 6px 14px; }
 
 .mk-r
@@ -272,10 +265,10 @@
 .mk-r small { color: var(--dim); text-align: end; }
 
 /* на чём основан прогноз */
-.mk-ev { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-.facts .mk-ev summary { display: list-item; cursor: pointer; font-size: 13px; }
-.mk-ev summary b { color: var(--cyan); }
-.mk-ev summary span { color: var(--dim); font-size: 12px; }
-.facts .mk-ev ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+.facts .mk-ev ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .facts .mk-ev li { display: block; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .mk-ev a { color: var(--cyan); }
+
+.ch-in { display: grid; gap: 8px; min-width: 0; }
+.mk-all { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+#marketChartBody + .sec { margin-top: 8px; }

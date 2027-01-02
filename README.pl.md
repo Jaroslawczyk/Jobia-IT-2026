@@ -130,6 +130,7 @@ css/
     _role-card.css         — karta w siatce
     _metrics.css           — plakietka ofert, czas nauki, linki „dokąd prowadzi”, najnowsze oferty
     _chart.css             — wykresy, panel scenariusza AI, oś czasu wymagań
+    _section.css           — zwijane sekcje
     _offers.css            — tryb „Oferty”
     _sources.css           — blok „Źródła”
     _modal.css             — okno modalne

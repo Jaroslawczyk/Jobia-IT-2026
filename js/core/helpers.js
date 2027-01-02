@@ -65,6 +65,13 @@ const RANGES={
   ntech:[["1",0,4],["2",4,8],["3",8,Infinity]],
   entry:[["low",0,2.5],["mid",2.5,3.5],["high",3.5,Infinity]],
 };
+/* сворачиваемая секция: section(id, заголовок, подпись, html). Открыта или скрыта — помним в браузере
+   отдельно для каждого id; SEC_CLOSED — что скрыто, пока пользователь не открыл сам */
+const SEC_KEY="jobia.sections", SEC_CLOSED={note:true,ev:true};
+const secState=(()=>{try{return JSON.parse(localStorage.getItem(SEC_KEY))||{};}catch(e){return {};}})();
+const secOpen=id=>secState[id]!=null?!!secState[id]:!SEC_CLOSED[id];
+function setSec(id,open){secState[id]=open?1:0;try{localStorage.setItem(SEC_KEY,JSON.stringify(secState));}catch(e){}}
+const section=(id,title,sub,html,cls)=>`<details class="sec ${cls||""}" data-sec="${id}"${secOpen(id)?" open":""}><summary><span class="sec-t"><b>${title}</b>${sub?` <small>${sub}</small>`:""}</span><span class="sec-btn"><span class="sec-hide">${t("sec_hide")}</span><span class="sec-show">${t("sec_show")}</span></span></summary><div class="sec-b">${html}</div></details>`;
 const inRange=(kind,id,v)=>{const g=RANGES[kind].find(x=>x[0]===id);return !g||(v>=g[1]&&v<g[2]);};
 const VAC_STEPS_BY={m:[10,25,50,100,250,500,1000],3:[20,50,100,250,500,1000,2000],6:[20,50,100,250,500,1000,2000]};
 const vacSteps=()=>VAC_STEPS_BY[state.period];
